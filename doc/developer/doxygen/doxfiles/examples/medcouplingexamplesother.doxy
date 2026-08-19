@@ -62,6 +62,20 @@ INTERP_KERNEL::Exception will be thrown.
 \anchor END_PYTHON_ONLY
 
 
+\anchor BEGIN_PYTHON_ONLY
+\subsubsection py_writefile_withmcumesh_andfile_basic Writing fields and meshes in a single file using advanced API
+
+This script demonstrates an efficient way to write multiple meshes, fields, or
+field timesteps in one go, without closing and re-opening the MED file many times.
+
+The MEDCoupling objects are first created and then registered in the appropriate
+MEDFile structures. 
+
+\snippet MEDCouplingExamplesTest.py PySnippetWriteFieldAndUMesh1
+
+\anchor END_PYTHON_ONLY
+
+
 \anchor BEGIN_CPP_ONLY
 \subsubsection cpp_mcumesh_loadfile Loading a mesh using advanced API
 

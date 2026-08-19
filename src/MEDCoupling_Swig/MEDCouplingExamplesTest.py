@@ -3230,6 +3230,67 @@ class MEDCouplingBasicsTest(unittest.TestCase):
         # ! [PySnippetDataArrayApplyFunc1_9]
         return
 
+    @WriteInTmpDir
+    def testExampleWriteMEDFileWithFieldAndUMesh(self):
+        # ! [PySnippetWriteFieldAndUMesh1]
+
+        # Mesh creation
+        targetCoords = [-0.3,-0.3, 0.2,-0.3, 0.7,-0.3, -0.3,0.2, 0.2,0.2, 0.7,0.2, -0.3,0.7, 0.2,0.7, 0.7,0.7 ]
+        targetConn = [0,3,4,1, 1,4,2, 4,5,2, 6,7,4,3, 7,8,5,4]
+        targetMesh = MEDCouplingUMesh("MyMesh",2)
+        targetMesh.allocateCells(5)
+        # The ordering by geometric type matters (see below):
+        targetMesh.insertNextCell(NORM_TRI3,3,targetConn[4:7])
+        targetMesh.insertNextCell(NORM_TRI3,3,targetConn[7:10])
+        targetMesh.insertNextCell(NORM_QUAD4,4,targetConn[0:4])
+        targetMesh.insertNextCell(NORM_QUAD4,4,targetConn[10:14])
+        targetMesh.insertNextCell(NORM_QUAD4,4,targetConn[14:18])
+        myCoords = DataArrayDouble(targetCoords,9,2)
+        myCoords.setInfoOnComponents(["X [km]","YY [mm]"])  # Optional ... but useful for display in ParaView for example
+        targetMesh.setCoords(myCoords)
+
+        # Creating the field
+        f = MEDCouplingFieldDouble.New(ON_CELLS, ONE_TIME)
+        f.setTime(5.6,7,8)                              # Declare the timestep associated to the field
+        f.setArray(targetMesh.computeCellCenterOfMass())
+        f.setMesh(targetMesh)
+        f.setName("AFieldName")
+
+        # Some groups on cells Level 0 (i.e. 2D in this case)
+        grp0_0 = DataArrayInt([0,1,3])
+        grp0_0.setName("grp0_Lev0")
+        grp1_0 = DataArrayInt([1,2,3,4])
+        grp1_0.setName("grp1_Lev0")
+
+        # Now regiter all this in the MEDFile* structures
+        mfd = MEDFileData()
+
+        # Register mesh
+        mfm = MEDFileMeshes()
+        mfu = MEDFileUMesh()
+        mfu.setMeshAtLevel(0, targetMesh)
+        mfu.setGroupsAtLevel(0, [grp0_0,grp1_0])
+        mfm.pushMesh(mfu)
+        mfd.setMeshes(mfm)
+
+        # Register fields
+        mff = MEDFileFields()
+        ff2 = MEDFileFieldMultiTS()
+        ff = MEDFileField1TS()
+        # The following method will throw if the underlying mesh of the field is not sorted by geometric type.
+        # If this is your case, you can use "sortCellsInMEDFileFrmt()"
+        ff.setFieldNoProfileSBT(f)
+        ff2.pushBackTimeStep(ff)
+        mfd.setFields(mff)
+
+        # Write all this:
+                                        # 0: append si nouvel objet dans le fichier sinon ca ecrase l' objet existant
+                                        # 1: append sur objet existant
+        mfd.write("MedFileExample", 2)  # 2: overwrite mode
+        # ! [PySnippetWriteFieldAndUMesh1]
+
+        return
+
     pass
 
 
