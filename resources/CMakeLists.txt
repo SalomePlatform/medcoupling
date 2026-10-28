@@ -35,6 +35,7 @@ set(MED_other_FILES
     Test2Dpoly.med
     Test3D.med
     Test3Dpoly.med
+    TestCube_HEXA20_HEXA27.med
     SimpleTest2D.med
     SimpleTest3D.med
     Test2DMultiGeoType.med

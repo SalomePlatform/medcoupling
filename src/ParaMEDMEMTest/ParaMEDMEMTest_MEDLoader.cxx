@@ -521,3 +521,34 @@ ParaMEDMEMTest::testParallelLoad6()
 
     MPI_Barrier(MPI_COMM_WORLD);
 }
+
+
+/*!
+ * Load a mesh with NORM_HEXA20 and NORM_HEXA27 cells with a user distribution.
+ * The type order must be the MED file order (HEXA20 before HEXA27), not the enum order.
+ */
+void
+ParaMEDMEMTest::testParallelLoad7()
+{
+    int size;
+    int rank;
+    MPI_Comm_size(MPI_COMM_WORLD, &size);
+    MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+    //
+    if (size != 2)
+        return;
+
+    std::map<INTERP_KERNEL::NormalizedCellType, std::vector<mcIdType>> distrib;
+    distrib = {{INTERP_KERNEL::NORM_HEXA27, {0}}, {INTERP_KERNEL::NORM_HEXA20, {0}}};
+    std::string filename = INTERP_TEST::getResourceFile("TestCube_HEXA20_HEXA27.med");
+    MCAuto<MEDFileUMesh> mu(ParaMEDFileUMesh::ParaNew(distrib, MPI_COMM_WORLD, MPI_INFO_NULL, filename, "mesh"));
+    MCAuto<MEDCouplingUMesh> mesh(mu->getMeshAtLevel(0));
+
+    CPPUNIT_ASSERT_EQUAL(2, (int)mesh->getNumberOfCells());
+    CPPUNIT_ASSERT_EQUAL(INTERP_KERNEL::NORM_HEXA20, mesh->getTypeOfCell(0));
+    CPPUNIT_ASSERT_EQUAL(20, (int)mesh->getNumberOfNodesInCell(0));
+    CPPUNIT_ASSERT_EQUAL(INTERP_KERNEL::NORM_HEXA27, mesh->getTypeOfCell(1));
+    CPPUNIT_ASSERT_EQUAL(27, (int)mesh->getNumberOfNodesInCell(1));
+
+    MPI_Barrier(MPI_COMM_WORLD);
+}
