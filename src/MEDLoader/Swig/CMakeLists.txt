@@ -74,6 +74,8 @@ endif()
 
 if(WIN32)
   set_property(SOURCE MEDLoader.i PROPERTY COMPILE_DEFINITIONS WIN32)
+elseif(APPLE)
+  set_property(SOURCE MEDLoader.i PROPERTY COMPILE_DEFINITIONS APPLE)
 endif()
 
 if(${CMAKE_VERSION} VERSION_LESS "3.8.0")

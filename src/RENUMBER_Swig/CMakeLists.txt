@@ -59,6 +59,8 @@ include_directories(
 
 if(WIN32)
   set_property(SOURCE MEDRenumber.i PROPERTY COMPILE_DEFINITIONS WIN32)
+elseif(APPLE)
+  set_property(SOURCE MEDRenumber.i PROPERTY COMPILE_DEFINITIONS APPLE)
 endif()
 if(${CMAKE_VERSION} VERSION_LESS "3.8.0")
   swig_add_module(MEDRenumber python MEDRenumber.i)
