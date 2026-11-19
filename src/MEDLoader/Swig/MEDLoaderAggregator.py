@@ -151,14 +151,16 @@ class FieldFuseAssignator(FieldAssignator):
         # in new numbering ref locate elements in pfl still existing -> new profile
         pfl_in_new_ref = n2o.findIdForEach(pfl_captured)
         pfl_in_new_ref.setName(pflName)
-        # to select tupleIds of f.getArray() to keep locate elements still existing in pfl reference
-        tupleIdsToKeep = pfl.findIdForEach(pfl_captured)
-        f.setArray(f.getArray()[tupleIdsToKeep])
+        # locate elements still existing in pfl reference
+        idsToKeep = pfl.findIdForEach(pfl_captured)
         if lev <= 0:
+            # sub part of f on cells : several tuples per cell for ON_GAUSS_PT and ON_GAUSS_NE
+            f = f.buildSubPart(idsToKeep)
             support = self._mm_merged[lev][pfl_in_new_ref]
             support.setName(self._mm_merged.getName())
             f.setMesh(support)
         else:
+            f.setArray(f.getArray()[idsToKeep])
             f.setMesh(
                 ml.MEDCouplingUMesh.Build0DMeshFromCoords(
                     self._mm_merged.getCoords()[pfl_in_new_ref]
@@ -364,6 +366,16 @@ class OnCellsSession(OnCellsGenericSession):
         import MEDLoader as ml
 
         return ml.ON_CELLS
+
+
+class OnGaussNESession(OnCellsGenericSession):
+    def __init__(self, father, dim: int):
+        super().__init__(father, dim)
+
+    def getSpationDiscretization(self):
+        import MEDLoader as ml
+
+        return ml.ON_GAUSS_NE
 
 
 class OnGaussPtSession(OnCellsGenericSession):
@@ -684,6 +696,18 @@ class AssignmentSession(DefaultIterator):
                 sess = OnCellsSession(self, dim=dimRequested)
                 self._sessions.append(sess)
                 return sess
+        elif spatialDisc == ml.ON_GAUSS_NE:
+            dimRequested = ml.MEDCouplingUMesh.GetDimensionOfGeometricType(self._gt)
+            sess = [elt for elt in self._sessions if isinstance(elt, OnGaussNESession)]
+            sess = [elt for elt in sess if elt.dim == dimRequested]
+            if len(sess) > 1:
+                raise RuntimeError("Internal error")
+            if len(sess) == 1:
+                return sess[0]
+            else:
+                sess = OnGaussNESession(self, dim=dimRequested)
+                self._sessions.append(sess)
+                return sess
         elif spatialDisc == ml.ON_GAUSS_PT:
             dimRequested = ml.MEDCouplingUMesh.GetDimensionOfGeometricType(self._gt)
             sess = [elt for elt in self._sessions if isinstance(elt, OnGaussPtSession)]
@@ -845,7 +869,7 @@ def AggregateMEDFilesNoFusion(pat: str, fnameOut: str, logLev=logging.INFO):
     """
     This method is useful to aggregate split MED files into a single one.
 
-    This method fuse content of MED files in pat and put the result into fnameOut. For the moment profiles are not managed. And only one mesh is supported. All MED files
+    This method fuse content of MED files in pat and put the result into fnameOut. Profiles are managed. Only one mesh is supported. All MED files
     for pat are expected to have the same structure.
 
     Pay attention nodes and cells may be duplicated by this method. To remove cells/nodes duplication call fuseCellsAndNodes
