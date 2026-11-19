@@ -962,10 +962,9 @@ MEDFileMesh::rearrangeFamilies()
         }
         if (!fams)
             continue;
-        std::vector<bool> v(fams->getNumberOfTuples(), false);
-        for (std::set<mcIdType>::const_iterator pt = idsRefed.begin(); pt != idsRefed.end(); pt++)
-            fams->switchOnTupleEqualTo(*pt, v);
-        MCAuto<DataArrayIdType> unfetchedIds(DataArrayIdType::BuildListOfSwitchedOff(v));
+        // one pass on the entities (instead of one pass per family)
+        std::vector<mcIdType> refed(idsRefed.begin(), idsRefed.end());
+        MCAuto<DataArrayIdType> unfetchedIds(fams->findIdsNotEqualList(refed.data(), refed.data() + refed.size()));
         if (!unfetchedIds->empty())
         {
             MCAuto<DataArrayIdType> newFams(fams->deepCopy());
