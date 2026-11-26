@@ -26,6 +26,19 @@ import medcoupling as mc
 import numpy as np
 import logging
 
+
+def _versionTuple(version):
+    """Return the (major, minor, patch) integers of a version string such as "4.1.0"."""
+    import re
+
+    nums = [
+        int(m.group())
+        for m in (re.match(r"\d+", elt) for elt in version.split("."))
+        if m
+    ]
+    return tuple((nums + [0, 0, 0])[:3])
+
+
 logger = None
 
 
@@ -54,11 +67,10 @@ def mesh_convertor_mem(ug, dimRequested=-1):
     """
     Main entry
     """
-    from distutils.version import LooseVersion
 
     vtkVersion = vtk.vtkVersion().GetVTKVersion()
     getLogger().debug(f"VTK version : {vtkVersion}")
-    if LooseVersion(vtkVersion) <= LooseVersion("9.3.0"):
+    if _versionTuple(vtkVersion) <= (9, 3, 0):
         return mesh_convertor_mem_93(ug, dimRequested)
     else:
         return mesh_convertor_mem_94(ug, dimRequested)
@@ -279,8 +291,6 @@ def mesh_convertor_mem_93_legacy(ug):
         mesh[polyhedCellIds] = meshPoly.buildUnstructured()
         pass
 
-    from distutils.version import LooseVersion
-
     #
     pts = numpy_support.vtk_to_numpy(ug.GetPoints().GetData())
     #
@@ -294,7 +304,7 @@ def mesh_convertor_mem_93_legacy(ug):
     c = mc.DataArrayInt(conn)[:]
     ci = mc.DataArrayInt(cla)[:]
     # for pv580
-    if LooseVersion(vtk.vtkVersion().GetVTKVersion()) >= LooseVersion("8.90.0"):
+    if _versionTuple(vtk.vtkVersion().GetVTKVersion()) >= (8, 90, 0):
         ci = ci.deltaShiftIndex() + 1
         ci.computeOffsetsFull()
     #

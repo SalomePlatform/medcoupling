@@ -22,6 +22,7 @@ from dataclasses import dataclass
 import logging
 import abc
 
+
 __iiiPfl = 0
 
 
@@ -881,7 +882,6 @@ def AggregateMEDFilesNoFusion(pat: str, fnameOut: str, logLev=logging.INFO):
     import MEDLoader as ml
     import contextlib
     from glob import glob
-    from distutils.version import StrictVersion
 
     positionLogger(logLev)
     filesToMerge = sorted(glob(pat), key=lambda x: FindIdFromPathAndPattern(x, pat))
@@ -890,7 +890,9 @@ def AggregateMEDFilesNoFusion(pat: str, fnameOut: str, logLev=logging.INFO):
 
         zePath = Path(pat).absolute()
         raise RuntimeError(f"No files correspond to the {zePath} input pattern !")
-    inpVersion = StrictVersion(ml.MEDFileVersionOfFileStr(filesToMerge[0])).version
+    inpVersion = tuple(
+        int(elt) for elt in ml.MEDFileVersionOfFileStr(filesToMerge[0]).split(".")
+    )
     getLogger().debug(
         f"Start to load all {len(filesToMerge)} meshes in memory to perform aggregation"
     )
