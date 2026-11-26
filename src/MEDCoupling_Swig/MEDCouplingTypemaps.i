@@ -52,8 +52,8 @@ AutoPyPtr convertMapStringInt(const std::map<std::string,mcIdType>& cpp)
   AutoPyPtr ret(PyDict_New());
   for(auto it : cpp)
   {
-    AutoPyPtr st(PyString_FromString(it.first.c_str()));
-    AutoPyPtr val(PyInt_FromLong(it.second));
+    AutoPyPtr st(PyUnicode_FromString(it.first.c_str()));
+    AutoPyPtr val(PyLong_FromLong(it.second));
     PyDict_SetItem(ret,st,val);
   }
   return ret;
@@ -64,12 +64,12 @@ AutoPyPtr convertMapStringVectString(const std::map<std::string,std::vector<std:
   AutoPyPtr ret(PyDict_New());
   for(auto it : cpp)
   {
-    AutoPyPtr st(PyString_FromString(it.first.c_str()));
+    AutoPyPtr st(PyUnicode_FromString(it.first.c_str()));
     AutoPyPtr vec(PyList_New(it.second.size()));
     std::size_t itc(0);
     for(auto it2 : it.second)
     {
-      AutoPyPtr st2(PyString_FromString(it2.c_str()));
+      AutoPyPtr st2(PyUnicode_FromString(it2.c_str()));
       PyList_SetItem(vec,itc++,st2.retn());
     }
     PyDict_SetItem(ret,st,vec.retn());
@@ -647,7 +647,7 @@ PyObject *field_getTinySerializationInformation(const FIELDT *self)
   PyObject *ret2(PyList_New(sz));
   {
     for(std::size_t i=0;i<sz;i++)
-      PyList_SetItem(ret2,i,PyString_FromString(a2[i].c_str()));
+      PyList_SetItem(ret2,i,PyUnicode_FromString(a2[i].c_str()));
   }
   PyTuple_SetItem(ret,2,ret2);
   return ret;
@@ -682,7 +682,7 @@ PyObject *field__getnewargs__(FIELDT *self)
   PyObject *ret(PyTuple_New(1));
   PyObject *ret0(PyDict_New());
   {
-    PyObject *a(PyInt_FromLong(0)),*b(PyInt_FromLong(self->getTypeOfField())),*c(PyInt_FromLong(self->getTimeDiscretization()));
+    PyObject *a(PyLong_FromLong(0)),*b(PyLong_FromLong(self->getTypeOfField())),*c(PyLong_FromLong(self->getTimeDiscretization()));
     PyObject *d(PyTuple_New(2)); PyTuple_SetItem(d,0,b); PyTuple_SetItem(d,1,c);
     PyDict_SetItem(ret0,a,d);
     Py_DECREF(a); Py_DECREF(d);

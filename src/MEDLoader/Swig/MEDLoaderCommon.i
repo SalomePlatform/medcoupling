@@ -451,7 +451,7 @@ namespace MEDCoupling
     {
         if( typmai3[i] != MED_NONE)
         {
-          PyDict_SetItem(ret, PyInt_FromLong(typmai3[i]), PyInt_FromLong(i));
+          PyDict_SetItem(ret, PyLong_FromLong(typmai3[i]), PyLong_FromLong(i));
         }
     }
     return ret;
@@ -465,7 +465,7 @@ namespace MEDCoupling
     {
         if( typmai3[i] != MED_NONE)
         {
-          PyDict_SetItem(ret, PyInt_FromLong(i), PyInt_FromLong(typmai3[i]));
+          PyDict_SetItem(ret, PyLong_FromLong(i), PyLong_FromLong(typmai3[i]));
         }
     }
     return ret;
@@ -593,8 +593,8 @@ namespace MEDCoupling
       for(std::vector< std::pair<std::string,std::string> >::const_iterator iter=res.begin();iter!=res.end();iter++,rk++)
         {
           PyObject *elt=PyTuple_New(2);
-          PyTuple_SetItem(elt,0,PyString_FromString((*iter).first.c_str()));
-          PyTuple_SetItem(elt,1,PyString_FromString((*iter).second.c_str()));
+          PyTuple_SetItem(elt,0,PyUnicode_FromString((*iter).first.c_str()));
+          PyTuple_SetItem(elt,1,PyUnicode_FromString((*iter).second.c_str()));
           PyList_SetItem(ret,rk,elt);
         }
       return ret;
@@ -664,7 +664,7 @@ namespace MEDCoupling
       std::size_t size=v.size();
       PyObject *ret=PyList_New(size);
       for(std::size_t i=0;i<size;i++)
-        PyList_SetItem(ret,i,PyInt_FromLong((int)v[i]));
+        PyList_SetItem(ret,i,PyLong_FromLong((int)v[i]));
       return ret;
     }
 
@@ -963,9 +963,9 @@ namespace MEDCoupling
       MEDFileJoint *__getitem__(PyObject *obj)
       {
         static const char msg[]="MEDFileJoints::__getitem__ : only integer or string with meshname supported !";
-        if(PyInt_Check(obj))
+        if(PyLong_Check(obj))
           {
-            MEDFileJoint *ret=self->getJointAtPos(InterpreteNegativeInt((int)PyInt_AS_LONG(obj),self->getNumberOfJoints()));
+            MEDFileJoint *ret=self->getJointAtPos(InterpreteNegativeInt((int)PyLong_AsLong(obj),self->getNumberOfJoints()));
             if(ret)
               ret->incrRef();
             return ret;
@@ -1052,7 +1052,7 @@ namespace MEDCoupling
         std::vector<INTERP_KERNEL::NormalizedCellType>::const_iterator iL=result.begin();
         PyObject *res=PyList_New(result.size());
         for(int i=0;iL!=result.end(); i++, iL++)
-          PyList_SetItem(res,i,PyInt_FromLong(*iL));
+          PyList_SetItem(res,i,PyLong_FromLong(*iL));
         return res;
       }
     }
@@ -1314,7 +1314,7 @@ namespace MEDCoupling
            PyObject *ret0Py=ret0?Py_True:Py_False;
            Py_XINCREF(ret0Py);
            PyList_SetItem(res,0,ret0Py);
-           PyList_SetItem(res,1,PyString_FromString(what.c_str()));
+           PyList_SetItem(res,1,PyUnicode_FromString(what.c_str()));
            return res;
          }
 
@@ -1340,7 +1340,7 @@ namespace MEDCoupling
            PyObject *ret0Py=ret0?Py_True:Py_False;
            Py_XINCREF(ret0Py);
            PyList_SetItem(res,0,ret0Py);
-           PyList_SetItem(res,1,PyString_FromString(what.c_str()));
+           PyList_SetItem(res,1,PyUnicode_FromString(what.c_str()));
            return res;
          }
 
@@ -1352,7 +1352,7 @@ namespace MEDCoupling
            PyObject *ret0Py=ret0?Py_True:Py_False;
            Py_XINCREF(ret0Py);
            PyList_SetItem(res,0,ret0Py);
-           PyList_SetItem(res,1,PyString_FromString(what.c_str()));
+           PyList_SetItem(res,1,PyUnicode_FromString(what.c_str()));
            return res;
          }
 
@@ -1362,7 +1362,7 @@ namespace MEDCoupling
            std::vector<INTERP_KERNEL::NormalizedCellType>::const_iterator iL=result.begin();
            PyObject *res=PyList_New(result.size());
            for(int i=0;iL!=result.end(); i++, iL++)
-             PyList_SetItem(res,i,PyInt_FromLong(*iL));
+             PyList_SetItem(res,i,PyLong_FromLong(*iL));
            return res;
          }
 
@@ -1372,7 +1372,7 @@ namespace MEDCoupling
            std::vector<INTERP_KERNEL::NormalizedCellType>::const_iterator iL=result.begin();
            PyObject *res=PyList_New(result.size());
            for(int i=0;iL!=result.end(); i++, iL++)
-             PyList_SetItem(res,i,PyInt_FromLong(*iL));
+             PyList_SetItem(res,i,PyLong_FromLong(*iL));
            return res;
          }
 
@@ -1421,7 +1421,7 @@ namespace MEDCoupling
            bool ret1;
            std::string ret0=self->findOrCreateAndGiveFamilyWithId(id,ret1);
            PyObject *ret=PyTuple_New(2);
-           PyTuple_SetItem(ret,0,PyString_FromString(ret0.c_str()));
+           PyTuple_SetItem(ret,0,PyUnicode_FromString(ret0.c_str()));
            PyTuple_SetItem(ret,1,SWIG_From_bool(ret1));
            return ret;
          }
@@ -1438,9 +1438,9 @@ namespace MEDCoupling
            for(int j=0;j<(int)ret1.size()/3;j++)
              {
                PyObject *retLev2=PyList_New(3);
-               PyList_SetItem(retLev2,0,PyInt_FromLong(ret1[3*j]));
-               PyList_SetItem(retLev2,1,PyInt_FromLong(ret1[3*j+1]));
-               PyList_SetItem(retLev2,2,PyInt_FromLong(ret1[3*j+2]));
+               PyList_SetItem(retLev2,0,PyLong_FromLong(ret1[3*j]));
+               PyList_SetItem(retLev2,1,PyLong_FromLong(ret1[3*j+1]));
+               PyList_SetItem(retLev2,2,PyLong_FromLong(ret1[3*j+2]));
                PyList_SetItem(retLev1_0,j,retLev2);
              }
            PyTuple_SetItem(ret,1,retLev1_0);
@@ -1449,9 +1449,9 @@ namespace MEDCoupling
            for(int j=0;j<(int)ret2.size()/3;j++)
              {
                PyObject *retLev2=PyList_New(3);
-               PyList_SetItem(retLev2,0,PyInt_FromLong(ret2[3*j]));
-               PyList_SetItem(retLev2,1,PyInt_FromLong(ret2[3*j+1]));
-               PyList_SetItem(retLev2,2,PyInt_FromLong(ret2[3*j+2]));
+               PyList_SetItem(retLev2,0,PyLong_FromLong(ret2[3*j]));
+               PyList_SetItem(retLev2,1,PyLong_FromLong(ret2[3*j+1]));
+               PyList_SetItem(retLev2,2,PyLong_FromLong(ret2[3*j+2]));
                PyList_SetItem(retLev1_1,j,retLev2);
              }
            PyTuple_SetItem(ret,2,retLev1_1);
@@ -1599,7 +1599,7 @@ namespace MEDCoupling
            std::size_t sz(a2.size());
            PyObject *ret2(PyList_New(sz));
            for(std::size_t i=0;i<sz;i++)
-             PyList_SetItem(ret2,i,PyString_FromString(a2[i].c_str()));
+             PyList_SetItem(ret2,i,PyUnicode_FromString(a2[i].c_str()));
            PyTuple_SetItem(ret,2,ret2);
            sz=a3.size();
            PyObject *ret3(PyList_New(sz));
@@ -1782,9 +1782,9 @@ namespace MEDCoupling
            for (const auto & cellIt: cellOld2NewNode) {
                PyObject * old2NewPy = PyDict_New();
                for (const auto & keyVal: cellIt.second) {
-                   PyDict_SetItem(old2NewPy, PyInt_FromLong(keyVal.first), PyInt_FromLong(keyVal.second));
+                   PyDict_SetItem(old2NewPy, PyLong_FromLong(keyVal.first), PyLong_FromLong(keyVal.second));
                }
-               PyDict_SetItem(cellOld2NewNodePy, PyInt_FromLong(cellIt.first), old2NewPy);
+               PyDict_SetItem(cellOld2NewNodePy, PyLong_FromLong(cellIt.first), old2NewPy);
            }
            return cellOld2NewNodePy;
          }
@@ -1799,7 +1799,7 @@ namespace MEDCoupling
              PyObject *cell, *val;
 
              while (PyDict_Next(c2o2nNPy, &i_cells, &cell, &val)) {
-                 if (!PyInt_Check(cell))
+                 if (!PyLong_Check(cell))
                      throw INTERP_KERNEL::Exception("One of c2o2nNPy cell id is not an int.");
 
                  if (!PyDict_Check(val))
@@ -1809,16 +1809,16 @@ namespace MEDCoupling
                  PyObject *oldN, *newN;
 
                  while (PyDict_Next(val, &i_node, &oldN, &newN)) {
-                     if (!PyInt_Check(oldN))
+                     if (!PyLong_Check(oldN))
                          throw INTERP_KERNEL::Exception(
                              "One of c2o2nNPy old node id is not an int.");
-                     if (!PyInt_Check(newN))
+                     if (!PyLong_Check(newN))
                          throw INTERP_KERNEL::Exception(
                              "One of c2o2nNPy new node id is not an int.");
-                     o2nN[PyInt_AsLong(oldN)] = PyInt_AsLong(newN);
+                     o2nN[PyLong_AsLong(oldN)] = PyLong_AsLong(newN);
                  }
 
-                 c2o2nN[PyInt_AsLong(cell)] = o2nN;
+                 c2o2nN[PyLong_AsLong(cell)] = o2nN;
              }
 
              self->openCrack(c2o2nN, factor);
@@ -2046,9 +2046,9 @@ namespace MEDCoupling
          MEDFileMesh *__getitem__(PyObject *obj)
          {
            static const char msg[]="MEDFileMeshes::__getitem__ : only integer or string with meshname supported !";
-             if(PyInt_Check(obj))
+             if(PyLong_Check(obj))
              {
-               MEDFileMesh *ret=self->getMeshAtPos(InterpreteNegativeInt((int)PyInt_AS_LONG(obj),self->getNumberOfMeshes()));
+               MEDFileMesh *ret=self->getMeshAtPos(InterpreteNegativeInt((int)PyLong_AsLong(obj),self->getNumberOfMeshes()));
                if(ret)
                  ret->incrRef();
                return ret;
@@ -2386,10 +2386,10 @@ namespace MEDCoupling
                  {
                    PyObject *elt3=PyTuple_New(4);
                    PyTuple_SetItem(elt3,0,SWIG_From_int(typesFI[j]));
-                   PyObject *elt4=PyTuple_New(2); PyTuple_SetItem(elt4,0,PyInt_FromLong(dadsI[j].first)); PyTuple_SetItem(elt4,1,PyInt_FromLong(dadsI[j].second));
+                   PyObject *elt4=PyTuple_New(2); PyTuple_SetItem(elt4,0,PyLong_FromLong(dadsI[j].first)); PyTuple_SetItem(elt4,1,PyLong_FromLong(dadsI[j].second));
                    PyTuple_SetItem(elt3,1,elt4);
-                   PyTuple_SetItem(elt3,2,PyString_FromString(pflsI[j].c_str()));
-                   PyTuple_SetItem(elt3,3,PyString_FromString(locsI[j].c_str()));
+                   PyTuple_SetItem(elt3,2,PyUnicode_FromString(pflsI[j].c_str()));
+                   PyTuple_SetItem(elt3,3,PyUnicode_FromString(locsI[j].c_str()));
                    PyList_SetItem(elt2,j,elt3);
                  }
                PyTuple_SetItem(elt,1,elt2);
@@ -2529,8 +2529,8 @@ namespace MEDCoupling
                    PyObject *elt3=PyTuple_New(4);
                    PyTuple_SetItem(elt3,0,SWIG_From_int(typesFI[j]));
                    PyTuple_SetItem(elt3,1,SWIG_NewPointerObj(SWIG_as_voidptr(dadsI[j]),SWIGTYPE_p_MEDCoupling__DataArrayDouble, SWIG_POINTER_OWN | 0 ));
-                   PyTuple_SetItem(elt3,2,PyString_FromString(pflsI[j].c_str()));
-                   PyTuple_SetItem(elt3,3,PyString_FromString(locsI[j].c_str()));
+                   PyTuple_SetItem(elt3,2,PyUnicode_FromString(pflsI[j].c_str()));
+                   PyTuple_SetItem(elt3,3,PyUnicode_FromString(locsI[j].c_str()));
                    PyList_SetItem(elt2,j,elt3);
                  }
                PyTuple_SetItem(elt,1,elt2);
@@ -2839,9 +2839,9 @@ namespace MEDCoupling
 
       int getTimeId(PyObject *elt0) const
       {
-        if(elt0 && PyInt_Check(elt0))
+        if(elt0 && PyLong_Check(elt0))
           {//fmts[3]
-            int pos=(int)PyInt_AS_LONG(elt0);
+            int pos=(int)PyLong_AsLong(elt0);
             return pos;
           }
         else if(elt0 && PyTuple_Check(elt0))
@@ -2850,10 +2850,10 @@ namespace MEDCoupling
               {
                 PyObject *o0=PyTuple_GetItem(elt0,0);
                 PyObject *o1=PyTuple_GetItem(elt0,1);
-                if(PyInt_Check(o0) && PyInt_Check(o1))
+                if(PyLong_Check(o0) && PyLong_Check(o1))
                   {//fmts(1,-1)
-                    int iter=(int)PyInt_AS_LONG(o0);
-                    int order=(int)PyInt_AS_LONG(o1);
+                    int iter=(int)PyLong_AsLong(o0);
+                    int order=(int)PyLong_AsLong(o1);
                     return self->getPosOfTimeStep(iter,order);
                   }
                 else
@@ -2942,10 +2942,10 @@ namespace MEDCoupling
               {
                 PyObject *elt3=PyTuple_New(4);
                 PyTuple_SetItem(elt3,0,SWIG_From_int(typesFI[j]));
-                PyObject *elt4=PyTuple_New(2); PyTuple_SetItem(elt4,0,PyInt_FromLong(dadsI[j].first)); PyTuple_SetItem(elt4,1,PyInt_FromLong(dadsI[j].second));
+                PyObject *elt4=PyTuple_New(2); PyTuple_SetItem(elt4,0,PyLong_FromLong(dadsI[j].first)); PyTuple_SetItem(elt4,1,PyLong_FromLong(dadsI[j].second));
                 PyTuple_SetItem(elt3,1,elt4);
-                PyTuple_SetItem(elt3,2,PyString_FromString(pflsI[j].c_str()));
-                PyTuple_SetItem(elt3,3,PyString_FromString(locsI[j].c_str()));
+                PyTuple_SetItem(elt3,2,PyUnicode_FromString(pflsI[j].c_str()));
+                PyTuple_SetItem(elt3,3,PyUnicode_FromString(locsI[j].c_str()));
                 PyList_SetItem(elt2,j,elt3);
               }
             PyTuple_SetItem(elt,1,elt2);
@@ -3274,8 +3274,8 @@ namespace MEDCoupling
                    PyObject *elt3=PyTuple_New(4);
                    PyTuple_SetItem(elt3,0,SWIG_From_int(typesFI[j]));
                    PyTuple_SetItem(elt3,1,SWIG_NewPointerObj(SWIG_as_voidptr(dadsI[j]),SWIGTYPE_p_MEDCoupling__DataArrayDouble, SWIG_POINTER_OWN | 0 ));
-                   PyTuple_SetItem(elt3,2,PyString_FromString(pflsI[j].c_str()));
-                   PyTuple_SetItem(elt3,3,PyString_FromString(locsI[j].c_str()));
+                   PyTuple_SetItem(elt3,2,PyUnicode_FromString(pflsI[j].c_str()));
+                   PyTuple_SetItem(elt3,3,PyUnicode_FromString(locsI[j].c_str()));
                    PyList_SetItem(elt2,j,elt3);
                  }
                PyTuple_SetItem(elt,1,elt2);
@@ -3308,8 +3308,8 @@ namespace MEDCoupling
                PyTuple_SetItem(elt2,0,SWIG_From_int(elt1Cpp[i].first.first));
                PyTuple_SetItem(elt2,1,SWIG_From_int(elt1Cpp[i].first.second));
                PyObject *elt3=PyTuple_New(2);
-               PyTuple_SetItem(elt3,0,PyInt_FromLong(elt1Cpp[i].second.first));
-               PyTuple_SetItem(elt3,1,PyInt_FromLong(elt1Cpp[i].second.second));
+               PyTuple_SetItem(elt3,0,PyLong_FromLong(elt1Cpp[i].second.first));
+               PyTuple_SetItem(elt3,1,PyLong_FromLong(elt1Cpp[i].second.second));
                PyTuple_SetItem(elt1,0,elt2);
                PyTuple_SetItem(elt1,1,elt3);
                PyList_SetItem(elt,i,elt1);
@@ -3748,9 +3748,9 @@ namespace MEDCoupling
            static const char msg[]="MEDFileFields::getPosOfField : invalid input params ! expected fields[int], fields[string_of_field_name] !";
            if(!elt0)
              throw INTERP_KERNEL::Exception(msg);
-           if(PyInt_Check(elt0))
+           if(PyLong_Check(elt0))
              {//fmts[3]
-               return (int)PyInt_AS_LONG(elt0);
+               return (int)PyLong_AsLong(elt0);
              }
            return self->getPosFromFieldName(convertPyObjectToStr(elt0,msg));
          }
@@ -3898,7 +3898,7 @@ namespace MEDCoupling
         PyObject *ret0Py=ret0?Py_True:Py_False;
         Py_XINCREF(ret0Py);
         PyList_SetItem(res,0,ret0Py);
-        PyList_SetItem(res,1,PyString_FromString(what.c_str()));
+        PyList_SetItem(res,1,PyUnicode_FromString(what.c_str()));
         return res;
       }
     }
@@ -3950,7 +3950,7 @@ namespace MEDCoupling
         PyObject *ret0Py=ret0?Py_True:Py_False;
         Py_XINCREF(ret0Py);
         PyList_SetItem(res,0,ret0Py);
-        PyList_SetItem(res,1,PyString_FromString(what.c_str()));
+        PyList_SetItem(res,1,PyUnicode_FromString(what.c_str()));
         return res;
       }
 
@@ -3988,9 +3988,9 @@ namespace MEDCoupling
 
       int getTimeStepId(PyObject *elt0) const
       {
-        if(elt0 && PyInt_Check(elt0))
+        if(elt0 && PyLong_Check(elt0))
           {//fmts[3]
-            int pos=InterpreteNegativeInt(PyInt_AS_LONG(elt0),self->getNumberOfTS());
+            int pos=InterpreteNegativeInt(PyLong_AsLong(elt0),self->getNumberOfTS());
             return pos;
           }
         else if(elt0 && PyTuple_Check(elt0))
@@ -3999,10 +3999,10 @@ namespace MEDCoupling
               {
                 PyObject *o0=PyTuple_GetItem(elt0,0);
                 PyObject *o1=PyTuple_GetItem(elt0,1);
-                if(PyInt_Check(o0) && PyInt_Check(o1))
+                if(PyLong_Check(o0) && PyLong_Check(o1))
                   {//fmts(1,-1)
-                    int iter=(int)PyInt_AS_LONG(o0);
-                    int order=(int)PyInt_AS_LONG(o1);
+                    int iter=(int)PyLong_AsLong(o0);
+                    int order=(int)PyLong_AsLong(o1);
                     return self->getPosOfTimeStep(iter,order);
                   }
                 else
@@ -4138,9 +4138,9 @@ namespace MEDCoupling
       MEDFileParameterMultiTS *__getitem__(PyObject *obj)
       {
         static const char msg[]="MEDFileParameters::__getitem__ : only integer or string with meshname supported !";
-        if(PyInt_Check(obj))
+        if(PyLong_Check(obj))
           {
-            MEDFileParameterMultiTS *ret=self->getParamAtPos(InterpreteNegativeInt((int)PyInt_AS_LONG(obj),self->getNumberOfParams()));
+            MEDFileParameterMultiTS *ret=self->getParamAtPos(InterpreteNegativeInt((int)PyLong_AsLong(obj),self->getNumberOfParams()));
             if(ret)
               ret->incrRef();
             return ret;
@@ -4180,7 +4180,7 @@ namespace MEDCoupling
         PyObject *ret0Py=ret0?Py_True:Py_False;
         Py_XINCREF(ret0Py);
         PyList_SetItem(res,0,ret0Py);
-        PyList_SetItem(res,1,PyString_FromString(what.c_str()));
+        PyList_SetItem(res,1,PyUnicode_FromString(what.c_str()));
         return res;
       }
     }
@@ -4386,7 +4386,7 @@ namespace MEDCoupling
         std::vector< INTERP_KERNEL::NormalizedCellType >::const_iterator iL(result.begin());
         PyObject *res(PyList_New(result.size()));
         for(int i=0;iL!=result.end(); i++, iL++)
-          PyList_SetItem(res,i,PyInt_FromLong(*iL));
+          PyList_SetItem(res,i,PyLong_FromLong(*iL));
         return res;
       }
     }
@@ -4467,7 +4467,7 @@ namespace MEDCoupling
         PyTuple_SetItem(ret,0,SWIG_NewPointerObj(SWIG_as_voidptr(ret0),SWIGTYPE_p_MEDCoupling__DataArrayDouble, SWIG_POINTER_OWN | 0 ));
         PyObject *ret1Py=PyList_New(sz);
         for(std::size_t i=0;i<sz;i++)
-          PyList_SetItem(ret1Py,i,PyInt_FromLong(ret1[i]));
+          PyList_SetItem(ret1Py,i,PyLong_FromLong(ret1[i]));
         PyTuple_SetItem(ret,1,ret1Py);
         PyObject *ret2Py(ret2?Py_True:Py_False);
         Py_XINCREF(ret2Py);
@@ -4495,7 +4495,7 @@ namespace MEDCoupling
         std::vector< INTERP_KERNEL::NormalizedCellType >::const_iterator iL(result.begin());
         PyObject *res(PyList_New(result.size()));
         for(int i=0;iL!=result.end(); i++, iL++)
-          PyList_SetItem(res,i,PyInt_FromLong(*iL));
+          PyList_SetItem(res,i,PyLong_FromLong(*iL));
         return res;
       }
     }

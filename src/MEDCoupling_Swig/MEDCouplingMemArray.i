@@ -404,7 +404,7 @@ typedef DataArrayInt64 DataArrayIdType;
         PyObject *ret0Py=ret0?Py_True:Py_False;
         Py_XINCREF(ret0Py);
         PyTuple_SetItem(ret,0,ret0Py);
-        PyTuple_SetItem(ret,1,PyString_FromString(ret1.c_str()));
+        PyTuple_SetItem(ret,1,PyUnicode_FromString(ret1.c_str()));
         return ret;
       }
 
@@ -460,7 +460,7 @@ typedef DataArrayInt64 DataArrayIdType;
       {
         mcIdType a,b,c;
         self->getSlice(a,b,c);
-        return PySlice_New(PyInt_FromLong(a),PyInt_FromLong(b),PyInt_FromLong(c));
+        return PySlice_New(PyLong_FromLong(a),PyLong_FromLong(b),PyLong_FromLong(c));
       }
 
       std::string __str__() const
@@ -535,7 +535,7 @@ typedef DataArrayInt64 DataArrayIdType;
         const std::vector<std::string>& comps=self->getInfoOnComponents();
         PyObject *ret=PyList_New((mcIdType)comps.size());
         for(std::size_t i=0;i<comps.size();i++)
-          PyList_SetItem(ret,i,PyString_FromString(comps[i].c_str()));
+          PyList_SetItem(ret,i,PyUnicode_FromString(comps[i].c_str()));
         return ret;
       }
 
@@ -696,7 +696,7 @@ typedef DataArrayInt64 DataArrayIdType;
         GetIndicesOfSliceExplicitely(slic,&strt,&stp,&step,"DataArray::GetSlice (wrap) : the input slice is invalid !");
         mcIdType a,b;
         DataArray::GetSlice(ToIdType(strt),ToIdType(stp),ToIdType(step),sliceId,nbOfSlices,a,b);
-        AutoPyPtr ap(PyInt_FromLong(a)),bp(PyInt_FromLong(b)),stepp(PyInt_FromLong(step));
+        AutoPyPtr ap(PyLong_FromLong(a)),bp(PyLong_FromLong(b)),stepp(PyLong_FromLong(step));
         return PySlice_New(ap,bp,stepp);
       }
 
@@ -708,7 +708,7 @@ typedef DataArrayInt64 DataArrayIdType;
         GetIndicesOfSlice(slic,self->getNumberOfTuples(),&strt,&stp,&step,"DataArray::getSlice (wrap) : the input slice is invalid !");
         mcIdType a,b;
         DataArray::GetSlice(ToIdType(strt),ToIdType(stp),ToIdType(step),sliceId,nbOfSlices,a,b);
-        AutoPyPtr ap(PyInt_FromLong(a)),bp(PyInt_FromLong(b)),stepp(PyInt_FromLong(step));
+        AutoPyPtr ap(PyLong_FromLong(a)),bp(PyLong_FromLong(b)),stepp(PyLong_FromLong(step));
         return PySlice_New(ap,bp,stepp);
       }
 
@@ -760,12 +760,12 @@ typedef DataArrayInt64 DataArrayIdType;
         PyObject *ret(PyTuple_New(2));
         std::string a0(self->getName());
         const std::vector<std::string> &a1(self->getInfoOnComponents());
-        PyTuple_SetItem(ret,0,PyString_FromString(a0.c_str()));
+        PyTuple_SetItem(ret,0,PyUnicode_FromString(a0.c_str()));
         //
         std::size_t sz(a1.size());
         PyObject *ret1(PyList_New(sz));
         for(std::size_t i=0;i<sz;i++)
-          PyList_SetItem(ret1,i,PyString_FromString(a1[i].c_str()));
+          PyList_SetItem(ret1,i,PyUnicode_FromString(a1[i].c_str()));
         PyTuple_SetItem(ret,1,ret1);
         //
         return ret;
@@ -875,7 +875,7 @@ typedef DataArrayInt64 DataArrayIdType;
         PyObject *ret0Py=ret0?Py_True:Py_False;
         Py_XINCREF(ret0Py);
         PyTuple_SetItem(ret,0,ret0Py);
-        PyTuple_SetItem(ret,1,PyString_FromString(ret1.c_str()));
+        PyTuple_SetItem(ret,1,PyUnicode_FromString(ret1.c_str()));
         return ret;
       }
 
@@ -978,7 +978,7 @@ typedef DataArrayInt64 DataArrayIdType;
 
       PyObject *__len__()
       {
-        return PyInt_FromLong(self->getNumberOfCompo());
+        return PyLong_FromLong(self->getNumberOfCompo());
       }
     }
   };
@@ -1196,16 +1196,16 @@ typedef DataArrayInt64 DataArrayIdType;
           {
             if(nbOfTuples && nbOfTuples != Py_None)
               {
-                if(PyInt_Check(nbOfTuples))
+                if(PyLong_Check(nbOfTuples))
                   {
-                    mcIdType nbOfTuples1=ToIdType(PyInt_AS_LONG(nbOfTuples));
+                    mcIdType nbOfTuples1=ToIdType(PyLong_AsLong(nbOfTuples));
                     if(nbOfTuples1<0)
                       throw INTERP_KERNEL::Exception("DataArrayDouble::setValues : should be a positive set of allocated memory !");
                     if(nbOfComp && nbOfComp != Py_None)
                       {
-                        if(PyInt_Check(nbOfComp))
+                        if(PyLong_Check(nbOfComp))
                           {//DataArrayDouble.setValues([1.,3.,4.,5.],2,2)
-                            mcIdType nbOfCompo=ToIdType(PyInt_AS_LONG(nbOfComp));
+                            mcIdType nbOfCompo=ToIdType(PyLong_AsLong(nbOfComp));
                             if(nbOfCompo<0)
                               throw INTERP_KERNEL::Exception("DataArrayDouble::setValues : should be a positive number of components !");
                             std::vector<double> tmp=fillArrayWithPyListDbl2(li,nbOfTuples1,nbOfCompo);
@@ -1256,7 +1256,7 @@ typedef DataArrayInt64 DataArrayIdType;
         PyObject *ret0Py=ret0?Py_True:Py_False;
         Py_XINCREF(ret0Py);
         PyTuple_SetItem(ret,0,ret0Py);
-        PyTuple_SetItem(ret,1,PyString_FromString(ret1.c_str()));
+        PyTuple_SetItem(ret,1,PyUnicode_FromString(ret1.c_str()));
         return ret;
       }
 
@@ -1424,8 +1424,8 @@ typedef DataArrayInt64 DataArrayIdType;
         double r0=self->minimalDistanceTo(other,thisTupleId,otherTupleId);
         PyObject *ret=PyTuple_New(3);
         PyTuple_SetItem(ret,0,PyFloat_FromDouble(r0));
-        PyTuple_SetItem(ret,1,PyInt_FromLong(thisTupleId));
-        PyTuple_SetItem(ret,2,PyInt_FromLong(otherTupleId));
+        PyTuple_SetItem(ret,1,PyLong_FromLong(thisTupleId));
+        PyTuple_SetItem(ret,2,PyLong_FromLong(otherTupleId));
         return ret;
       }
 
@@ -1435,7 +1435,7 @@ typedef DataArrayInt64 DataArrayIdType;
         double r1=self->getMaxValue(tmp);
         PyObject *ret=PyTuple_New(2);
         PyTuple_SetItem(ret,0,PyFloat_FromDouble(r1));
-        PyTuple_SetItem(ret,1,PyInt_FromLong(tmp));
+        PyTuple_SetItem(ret,1,PyLong_FromLong(tmp));
         return ret;
       }
 
@@ -1445,7 +1445,7 @@ typedef DataArrayInt64 DataArrayIdType;
         double r1=self->getMaxAbsValue(tmp);
         PyObject *ret=PyTuple_New(2);
         PyTuple_SetItem(ret,0,PyFloat_FromDouble(r1));
-        PyTuple_SetItem(ret,1,PyInt_FromLong(tmp));
+        PyTuple_SetItem(ret,1,PyLong_FromLong(tmp));
         return ret;
       }
 
@@ -1465,7 +1465,7 @@ typedef DataArrayInt64 DataArrayIdType;
         double r1=self->getMinValue(tmp);
         PyObject *ret=PyTuple_New(2);
         PyTuple_SetItem(ret,0,PyFloat_FromDouble(r1));
-        PyTuple_SetItem(ret,1,PyInt_FromLong(tmp));
+        PyTuple_SetItem(ret,1,PyLong_FromLong(tmp));
         return ret;
       }
 
@@ -1546,7 +1546,7 @@ typedef DataArrayInt64 DataArrayIdType;
         double ret0=self->distanceToTuple(pt,pt+nbOfCompo,tupleId);
         PyObject *ret=PyTuple_New(2);
         PyTuple_SetItem(ret,0,PyFloat_FromDouble(ret0));
-        PyTuple_SetItem(ret,1,PyInt_FromLong(tupleId));
+        PyTuple_SetItem(ret,1,PyLong_FromLong(tupleId));
         return ret;
       }
 
@@ -2187,7 +2187,7 @@ typedef DataArrayInt64 DataArrayIdType;
 
       PyObject *__len__()
       {
-        return PyInt_FromLong(self->getNumberOfCompo());
+        return PyLong_FromLong(self->getNumberOfCompo());
       }
 
       PyObject *__getitem__(PyObject *obj)
@@ -2482,7 +2482,7 @@ typedef DataArrayInt64 DataArrayIdType;
         PyObject *ret0Py=ret0?Py_True:Py_False;
         Py_XINCREF(ret0Py);
         PyTuple_SetItem(ret,0,ret0Py);
-        PyTuple_SetItem(ret,1,PyString_FromString(ret1.c_str()));
+        PyTuple_SetItem(ret,1,PyUnicode_FromString(ret1.c_str()));
         return ret;
       }
 
@@ -2613,16 +2613,16 @@ typedef DataArrayInt64 DataArrayIdType;
           {
             if(nbOfTuples)
               {
-                if(PyInt_Check(nbOfTuples))
+                if(PyLong_Check(nbOfTuples))
                   {
-                    mcIdType nbOfTuples1=ToIdType(PyInt_AS_LONG(nbOfTuples));
+                    mcIdType nbOfTuples1=ToIdType(PyLong_AsLong(nbOfTuples));
                     if(nbOfTuples1<0)
                       throw INTERP_KERNEL::Exception("DataArrayByte::New : should be a positive set of allocated memory !");
                     if(nbOfComp)
                       {
-                        if(PyInt_Check(nbOfComp))
+                        if(PyLong_Check(nbOfComp))
                           {//DataArrayByte.New([1,3,4,5],2,2)
-                            mcIdType nbOfCompo=ToIdType(PyInt_AS_LONG(nbOfComp));
+                            mcIdType nbOfCompo=ToIdType(PyLong_AsLong(nbOfComp));
                             if(nbOfCompo<0)
                               throw INTERP_KERNEL::Exception("DataArrayByte::New : should be a positive number of components !");
                             MCAuto<DataArrayByte> ret=DataArrayByte::New();
@@ -2654,18 +2654,18 @@ typedef DataArrayInt64 DataArrayIdType;
                 return ret.retn();
               }
           }
-        else if(PyInt_Check(elt0))
+        else if(PyLong_Check(elt0))
           {
-            mcIdType nbOfTuples1=ToIdType(PyInt_AS_LONG(elt0));
+            mcIdType nbOfTuples1=ToIdType(PyLong_AsLong(elt0));
             if(nbOfTuples1<0)
               throw INTERP_KERNEL::Exception("DataArrayByte::New : should be a positive set of allocated memory !");
             if(nbOfTuples)
               {
                 if(!nbOfComp)
                   {
-                    if(PyInt_Check(nbOfTuples))
+                    if(PyLong_Check(nbOfTuples))
                       {//DataArrayByte.New(5,2)
-                        mcIdType nbOfCompo=ToIdType(PyInt_AS_LONG(nbOfTuples));
+                        mcIdType nbOfCompo=ToIdType(PyLong_AsLong(nbOfTuples));
                         if(nbOfCompo<0)
                           throw INTERP_KERNEL::Exception("DataArrayByte::New : should be a positive number of components !");
                         MCAuto<DataArrayByte> ret=DataArrayByte::New();
@@ -2796,7 +2796,7 @@ typedef DataArrayInt64 DataArrayIdType;
         INTERP_KERNEL::AutoPtr<char> tmp=new char[sz];
         self->getTuple(tupleId,tmp);
         PyObject *ret=PyTuple_New(sz);
-        for(std::size_t i=0;i<sz;i++) PyTuple_SetItem(ret,i,PyInt_FromLong((mcIdType)tmp[i]));
+        for(std::size_t i=0;i<sz;i++) PyTuple_SetItem(ret,i,PyLong_FromLong((mcIdType)tmp[i]));
         return ret;
       }
 
@@ -2805,8 +2805,8 @@ typedef DataArrayInt64 DataArrayIdType;
         mcIdType tmp;
         mcIdType r1=(mcIdType)self->getMaxValue(tmp);
         PyObject *ret=PyTuple_New(2);
-        PyTuple_SetItem(ret,0,PyInt_FromLong(r1));
-        PyTuple_SetItem(ret,1,PyInt_FromLong(tmp));
+        PyTuple_SetItem(ret,0,PyLong_FromLong(r1));
+        PyTuple_SetItem(ret,1,PyLong_FromLong(tmp));
         return ret;
       }
 
@@ -2815,8 +2815,8 @@ typedef DataArrayInt64 DataArrayIdType;
         mcIdType tmp;
         mcIdType r1=(mcIdType)self->getMinValue(tmp);
         PyObject *ret=PyTuple_New(2);
-        PyTuple_SetItem(ret,0,PyInt_FromLong(r1));
-        PyTuple_SetItem(ret,1,PyInt_FromLong(tmp));
+        PyTuple_SetItem(ret,0,PyLong_FromLong(r1));
+        PyTuple_SetItem(ret,1,PyLong_FromLong(tmp));
         return ret;
       }
 
@@ -2827,9 +2827,9 @@ typedef DataArrayInt64 DataArrayIdType;
           {
           case 1:
             {
-              if(PyInt_Check(obj))
+              if(PyLong_Check(obj))
                 {
-                  char val=(char)PyInt_AS_LONG(obj);
+                  char val=(char)PyLong_AsLong(obj);
                   return self->findIdFirstEqual(val);
                 }
               else
@@ -2849,9 +2849,9 @@ typedef DataArrayInt64 DataArrayIdType;
             return false;
           case 1:
             {
-              if(PyInt_Check(obj))
+              if(PyLong_Check(obj))
                 {
-                  char val=(char)PyInt_AS_LONG(obj);
+                  char val=(char)PyLong_AsLong(obj);
                   return self->presenceOfValue(val);
                 }
               else
@@ -3146,16 +3146,16 @@ typedef DataArrayInt64 DataArrayIdType;
           {
             if(nbOfTuples)
               {
-                if(PyInt_Check(nbOfTuples))
+                if(PyLong_Check(nbOfTuples))
                   {
-                    mcIdType nbOfTuples1=ToIdType(PyInt_AS_LONG(nbOfTuples));
+                    mcIdType nbOfTuples1=ToIdType(PyLong_AsLong(nbOfTuples));
                     if(nbOfTuples1<0)
                       throw INTERP_KERNEL::Exception("DataArrayAsciiChar::New : should be a positive set of allocated memory !");
                     if(nbOfComp)
                       {
-                        if(PyInt_Check(nbOfComp))
+                        if(PyLong_Check(nbOfComp))
                           {//DataArrayAsciiChar.New([1,3,4,5],2,2)
-                            mcIdType nbOfCompo=ToIdType(PyInt_AS_LONG(nbOfComp));
+                            mcIdType nbOfCompo=ToIdType(PyLong_AsLong(nbOfComp));
                             if(nbOfCompo<0)
                               throw INTERP_KERNEL::Exception("DataArrayAsciiChar::New : should be a positive number of components !");
                             MCAuto<DataArrayAsciiChar> ret=DataArrayAsciiChar::New();
@@ -3175,14 +3175,14 @@ typedef DataArrayInt64 DataArrayIdType;
                         return ret.retn();
                       }
                   }
-                else if(PyString_Check(nbOfTuples))
+                else if(PyBytes_Check(nbOfTuples))
                   {
-                    if(PyString_Size(nbOfTuples)!=1)
+                    if(PyBytes_Size(nbOfTuples)!=1)
                       throw INTERP_KERNEL::Exception(msg);
                     //DataArrayAsciiChar.New(["abc","de","fghi"],"t")
                     std::vector<std::string> tmp;
                     if(fillStringVector(elt0,tmp))
-                      return DataArrayAsciiChar::New(tmp,PyString_AsString(nbOfTuples)[0]);
+                      return DataArrayAsciiChar::New(tmp,PyBytes_AsString(nbOfTuples)[0]);
                     else
                       throw INTERP_KERNEL::Exception(msg);
                   }
@@ -3219,18 +3219,18 @@ typedef DataArrayInt64 DataArrayIdType;
                   }
               }
           }
-        else if(PyInt_Check(elt0))
+        else if(PyLong_Check(elt0))
           {
-            mcIdType nbOfTuples1=ToIdType(PyInt_AS_LONG(elt0));
+            mcIdType nbOfTuples1=ToIdType(PyLong_AsLong(elt0));
             if(nbOfTuples1<0)
               throw INTERP_KERNEL::Exception("DataArrayAsciiChar::New : should be a positive set of allocated memory !");
             if(nbOfTuples)
               {
                 if(!nbOfComp)
                   {
-                    if(PyInt_Check(nbOfTuples))
+                    if(PyLong_Check(nbOfTuples))
                       {//DataArrayAsciiChar.New(5,2)
-                        mcIdType nbOfCompo=ToIdType(PyInt_AS_LONG(nbOfTuples));
+                        mcIdType nbOfCompo=ToIdType(PyLong_AsLong(nbOfTuples));
                         if(nbOfCompo<0)
                           throw INTERP_KERNEL::Exception("DataArrayAsciiChar::New : should be a positive number of components !");
                         MCAuto<DataArrayAsciiChar> ret=DataArrayAsciiChar::New();
@@ -3300,11 +3300,11 @@ typedef DataArrayInt64 DataArrayIdType;
 
       bool presenceOfTuple(PyObject *tupl) const
       {
-        if(PyString_Check(tupl))
+        if(PyBytes_Check(tupl))
           {
-            Py_ssize_t sz=PyString_Size(tupl);
+            Py_ssize_t sz=PyBytes_Size(tupl);
             std::vector<char> vals(sz);
-            std::copy(PyString_AsString(tupl),PyString_AsString(tupl)+sz,vals.begin());
+            std::copy(PyBytes_AsString(tupl),PyBytes_AsString(tupl)+sz,vals.begin());
             return self->presenceOfTuple(vals);
           }
 %#if PY_VERSION_HEX >= 0x03000000
@@ -3322,11 +3322,11 @@ typedef DataArrayInt64 DataArrayIdType;
 
       bool presenceOfValue(PyObject *vals) const
       {
-        if(PyString_Check(vals))
+        if(PyBytes_Check(vals))
           {
-            Py_ssize_t sz=PyString_Size(vals);
+            Py_ssize_t sz=PyBytes_Size(vals);
             std::vector<char> vals2(sz);
-            std::copy(PyString_AsString(vals),PyString_AsString(vals)+sz,vals2.begin());
+            std::copy(PyBytes_AsString(vals),PyBytes_AsString(vals)+sz,vals2.begin());
             return self->presenceOfValue(vals2);
           }
 %#if PY_VERSION_HEX >= 0x03000000
@@ -3344,11 +3344,11 @@ typedef DataArrayInt64 DataArrayIdType;
 
       mcIdType findIdFirstEqual(PyObject *vals) const
       {
-        if(PyString_Check(vals))
+        if(PyBytes_Check(vals))
           {
-            Py_ssize_t sz=PyString_Size(vals);
+            Py_ssize_t sz=PyBytes_Size(vals);
             std::vector<char> vals2(sz);
-            std::copy(PyString_AsString(vals),PyString_AsString(vals)+sz,vals2.begin());
+            std::copy(PyBytes_AsString(vals),PyBytes_AsString(vals)+sz,vals2.begin());
             return self->findIdFirstEqual(vals2);
           }
 %#if PY_VERSION_HEX >= 0x03000000
@@ -3366,11 +3366,11 @@ typedef DataArrayInt64 DataArrayIdType;
 
       mcIdType findIdFirstEqualTuple(PyObject *tupl) const
       {
-        if(PyString_Check(tupl))
+        if(PyBytes_Check(tupl))
           {
-            Py_ssize_t sz=PyString_Size(tupl);
+            Py_ssize_t sz=PyBytes_Size(tupl);
             std::vector<char> vals(sz);
-            std::copy(PyString_AsString(tupl),PyString_AsString(tupl)+sz,vals.begin());
+            std::copy(PyBytes_AsString(tupl),PyBytes_AsString(tupl)+sz,vals.begin());
             return self->findIdFirstEqualTuple(vals);
           }
 %#if PY_VERSION_HEX >= 0x03000000
@@ -3388,11 +3388,11 @@ typedef DataArrayInt64 DataArrayIdType;
 
       mcIdType findIdSequence(PyObject *strOrListOfInt) const
       {
-        if(PyString_Check(strOrListOfInt))
+        if(PyBytes_Check(strOrListOfInt))
           {
-            Py_ssize_t sz=PyString_Size(strOrListOfInt);
+            Py_ssize_t sz=PyBytes_Size(strOrListOfInt);
             std::vector<char> vals(sz);
-            std::copy(PyString_AsString(strOrListOfInt),PyString_AsString(strOrListOfInt)+sz,vals.begin());
+            std::copy(PyBytes_AsString(strOrListOfInt),PyBytes_AsString(strOrListOfInt)+sz,vals.begin());
             return self->findIdSequence(vals);
           }
 %#if PY_VERSION_HEX >= 0x03000000
@@ -3413,7 +3413,7 @@ typedef DataArrayInt64 DataArrayIdType;
         std::size_t sz=self->getNumberOfComponents();
         INTERP_KERNEL::AutoPtr<char> tmp=new char[sz+1]; tmp[sz]='\0';
         self->getTuple(tupleId,tmp);
-        return PyString_FromString(tmp);
+        return PyUnicode_FromString(tmp);
       }
 
       PyObject *getMaxValue() const
@@ -3422,8 +3422,8 @@ typedef DataArrayInt64 DataArrayIdType;
         char tmp2[2]; tmp2[1]='\0';
         tmp2[0]=self->getMaxValue(tmp);
         PyObject *ret=PyTuple_New(2);
-        PyTuple_SetItem(ret,0,PyString_FromString(tmp2));
-        PyTuple_SetItem(ret,1,PyInt_FromLong(tmp));
+        PyTuple_SetItem(ret,0,PyUnicode_FromString(tmp2));
+        PyTuple_SetItem(ret,1,PyLong_FromLong(tmp));
         return ret;
       }
 
@@ -3433,8 +3433,8 @@ typedef DataArrayInt64 DataArrayIdType;
         char tmp2[2]; tmp2[1]='\0';
         tmp2[0]=self->getMinValue(tmp);
         PyObject *ret=PyTuple_New(2);
-        PyTuple_SetItem(ret,0,PyString_FromString(tmp2));
-        PyTuple_SetItem(ret,1,PyInt_FromLong(tmp));
+        PyTuple_SetItem(ret,0,PyUnicode_FromString(tmp2));
+        PyTuple_SetItem(ret,1,PyLong_FromLong(tmp));
         return ret;
       }
 
@@ -3445,10 +3445,10 @@ typedef DataArrayInt64 DataArrayIdType;
           {
           case 1:
             {
-              if(PyString_Check(obj))
+              if(PyBytes_Check(obj))
                 {
-                  Py_ssize_t sz=PyString_Size(obj);
-                  char *pt=PyString_AsString(obj);
+                  Py_ssize_t sz=PyBytes_Size(obj);
+                  char *pt=PyBytes_AsString(obj);
                   if(sz==1)
                     return self->findIdFirstEqual(pt[0]);
                   else
@@ -3482,10 +3482,10 @@ typedef DataArrayInt64 DataArrayIdType;
             return false;
           case 1:
             {
-              if(PyString_Check(obj))
+              if(PyBytes_Check(obj))
                 {
-                  Py_ssize_t sz=PyString_Size(obj);
-                  char *pt=PyString_AsString(obj);
+                  Py_ssize_t sz=PyBytes_Size(obj);
+                  char *pt=PyBytes_AsString(obj);
                   if(sz==1)
                     return self->presenceOfValue(pt[0]);
                   else

@@ -177,13 +177,13 @@ static std::vector<std::pair<int,int> > convertTimePairIdsFromPy(PyObject *pyLi)
               if(size2!=2)
                 throw INTERP_KERNEL::Exception("tuples in list must be of size 2 (dt,it) !");
               PyObject *o0=PyTuple_GetItem(o,0);
-              if(PyInt_Check(o0))
-                p.first=(int)PyInt_AS_LONG(o0);
+              if(PyLong_Check(o0))
+                p.first=(int)PyLong_AsLong(o0);
               else
                 throw INTERP_KERNEL::Exception("First elem of tuples in list must be integer : dt !");
               PyObject *o1=PyTuple_GetItem(o,1);
-              if(PyInt_Check(o1))
-                p.second=(int)PyInt_AS_LONG(o1);
+              if(PyLong_Check(o1))
+                p.second=(int)PyLong_AsLong(o1);
               else
                 throw INTERP_KERNEL::Exception("Second elem of tuples in list must be integer : dt !");
               ret[i]=p;
@@ -261,7 +261,7 @@ PyObject *convertVecPairIntToPy(const std::vector< std::pair<int,T> >& vec)
     {
       PyObject *elt=PyTuple_New(2);
       PyTuple_SetItem(elt,0,SWIG_From_int((*iter).first));
-      PyTuple_SetItem(elt,1,PyInt_FromLong((*iter).second));
+      PyTuple_SetItem(elt,1,PyLong_FromLong((*iter).second));
       PyList_SetItem(ret,rk,elt);
     }
   return ret;
@@ -277,9 +277,9 @@ PyObject *convertVecPairVecStToPy(const std::vector< std::pair<std::vector<std::
       int sz2=(int)vec[i].first.size();
       PyObject *ll=PyList_New(sz2);
       for(int j=0;j<sz2;j++)
-        PyList_SetItem(ll,j,PyString_FromString(vec[i].first[j].c_str()));
+        PyList_SetItem(ll,j,PyUnicode_FromString(vec[i].first[j].c_str()));
       PyTuple_SetItem(t,0,ll);
-      PyTuple_SetItem(t,1,PyString_FromString(vec[i].second.c_str()));
+      PyTuple_SetItem(t,1,PyUnicode_FromString(vec[i].second.c_str()));
       PyList_SetItem(ret,i,t);
     }
   return ret;
@@ -292,8 +292,8 @@ PyObject *convertVectPairStToPy(const std::vector< std::pair<std::string, std::s
   for(std::size_t i=0;i<sz;i++)
     {
       PyObject *t=PyTuple_New(2);
-      PyTuple_SetItem(t,0,PyString_FromString(vec[i].first.c_str()));
-      PyTuple_SetItem(t,1,PyString_FromString(vec[i].second.c_str()));
+      PyTuple_SetItem(t,0,PyUnicode_FromString(vec[i].first.c_str()));
+      PyTuple_SetItem(t,1,PyUnicode_FromString(vec[i].second.c_str()));
       PyList_SetItem(ret,i,t);
     }
   return ret;
@@ -378,9 +378,9 @@ std::vector< std::pair<std::vector<std::string>, std::string > > convertVecPairV
  */
 int MEDFileAnyTypeFieldMultiTSgetitemSingleTS__(const MEDFileAnyTypeFieldMultiTS *self, PyObject *elt0)
 {
-  if(elt0 && PyInt_Check(elt0))
+  if(elt0 && PyLong_Check(elt0))
     {//fmts[3]
-      return InterpreteNegativeInt(PyInt_AS_LONG(elt0),self->getNumberOfTS());
+      return InterpreteNegativeInt(PyLong_AsLong(elt0),self->getNumberOfTS());
     }
   else if(elt0 && PyTuple_Check(elt0))
     {
@@ -388,10 +388,10 @@ int MEDFileAnyTypeFieldMultiTSgetitemSingleTS__(const MEDFileAnyTypeFieldMultiTS
         {
           PyObject *o0=PyTuple_GetItem(elt0,0);
           PyObject *o1=PyTuple_GetItem(elt0,1);
-          if(PyInt_Check(o0) && PyInt_Check(o1))
+          if(PyLong_Check(o0) && PyLong_Check(o1))
             {//fmts(1,-1)
-              int iter=(int)PyInt_AS_LONG(o0);
-              int order=(int)PyInt_AS_LONG(o1);
+              int iter=(int)PyLong_AsLong(o0);
+              int order=(int)PyLong_AsLong(o1);
               return self->getPosOfTimeStep(iter,order);
             }
           else
@@ -416,9 +416,9 @@ int MEDFileAnyTypeFieldMultiTSgetitemSingleTS__(const MEDFileAnyTypeFieldMultiTS
 int MEDFileFieldsgetitemSingleTS__(const MEDFileFields *self, PyObject *obj)
 {
   static const char msg[]="MEDFileFields::__getitem__ : only integer or string with fieldname supported !";
-  if(PyInt_Check(obj))
+  if(PyLong_Check(obj))
     {
-      return InterpreteNegativeInt(PyInt_AS_LONG(obj),self->getNumberOfFields());
+      return InterpreteNegativeInt(PyLong_AsLong(obj),self->getNumberOfFields());
     }
   return self->getPosFromFieldName(convertPyObjectToStr(obj,msg));
 }
@@ -432,9 +432,9 @@ void convertToMapIntDataArrayInt(PyObject *pyMap, std::map<int, MCAuto<DataArray
   cppMap.clear();
   while (PyDict_Next(pyMap,&pos,&key,&value))
     {
-      if(!PyInt_Check(key))
+      if(!PyLong_Check(key))
         throw INTERP_KERNEL::Exception("convertToMapIntDataArrayInt : keys in map must be PyInt !");
-      int k((int)PyInt_AS_LONG(key));
+      int k((int)PyLong_AsLong(key));
       void *argp(0);
       int status(SWIG_ConvertPtr(value,&argp,SWIGTITraits<mcIdType>::TI,0|0));
       if(!SWIG_IsOK(status))
@@ -479,8 +479,8 @@ PyObject *MEDFileField1TS_getUndergroundDataArrayExt(const typename MLFieldTrait
       PyTuple_SetItem(elt2,0,SWIG_From_int((int)elt1Cpp[i].first.first));
       PyTuple_SetItem(elt2,1,SWIG_From_int(elt1Cpp[i].first.second));
       PyObject *elt3=PyTuple_New(2);
-      PyTuple_SetItem(elt3,0,PyInt_FromLong(elt1Cpp[i].second.first));
-      PyTuple_SetItem(elt3,1,PyInt_FromLong(elt1Cpp[i].second.second));
+      PyTuple_SetItem(elt3,0,PyLong_FromLong(elt1Cpp[i].second.first));
+      PyTuple_SetItem(elt3,1,PyLong_FromLong(elt1Cpp[i].second.second));
       PyTuple_SetItem(elt1,0,elt2);
       PyTuple_SetItem(elt1,1,elt3);
       PyList_SetItem(elt,i,elt1);

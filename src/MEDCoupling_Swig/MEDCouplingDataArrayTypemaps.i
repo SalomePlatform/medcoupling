@@ -21,10 +21,6 @@
 #ifndef __MEDCOUPLINGDATAARRAYTYPEMAPS_I__
 #define __MEDCOUPLINGDATAARRAYTYPEMAPS_I__
 
-#if PY_VERSION_HEX >= 0x03000000
-#define PyInt_AS_LONG PyLong_AS_LONG
-#endif
-
 #include "InterpKernelAutoPtr.hxx"
 #include "MEDCouplingDataArrayTraits.hxx"
 #include "MCType.hxx"
@@ -432,8 +428,8 @@ PyObject *ToCSRMatrix(const std::vector<std::map<mcIdType,double> >& m, mcIdType
   //
   PyObject *args(PyTuple_New(1)),*args0(PyTuple_New(3)),*kw(PyDict_New()),*kw1(PyTuple_New(2));
   PyTuple_SetItem(args0,0,a); PyTuple_SetItem(args0,1,b); PyTuple_SetItem(args0,2,c); PyTuple_SetItem(args,0,args0);
-  PyTuple_SetItem(kw1,0,PyInt_FromLong(nbRows)); PyTuple_SetItem(kw1,1,PyInt_FromLong(nbCols));
-  PyObject *tmp1(PyString_FromString("shape"));
+  PyTuple_SetItem(kw1,0,PyLong_FromLong(nbRows)); PyTuple_SetItem(kw1,1,PyLong_FromLong(nbCols));
+  PyObject *tmp1(PyUnicode_FromString("shape"));
   PyDict_SetItem(kw,tmp1,kw1); Py_DECREF(tmp1); Py_DECREF(kw1);
   PyObject* pdict=PyDict_New();
   PyDict_SetItemString(pdict, "__builtins__", PyEval_GetBuiltins());
@@ -497,7 +493,7 @@ static PyObject *convertIntArrToPyList(const T *ptr, mcIdType size)
 {
   PyObject *ret=PyList_New(size);
   for(T i=0;i<size;i++)
-    PyList_SetItem(ret,i,PyInt_FromLong(ptr[i]));
+    PyList_SetItem(ret,i,PyLong_FromLong(ptr[i]));
   return ret;
 }
 
@@ -507,7 +503,7 @@ static PyObject *convertIntArrToPyList2(const std::vector<T>& v)
   std::size_t size=v.size();
   PyObject *ret=PyList_New(size);
   for(std::size_t i=0;i<size;i++)
-    PyList_SetItem(ret,i,PyInt_FromLong(v[i]));
+    PyList_SetItem(ret,i,PyLong_FromLong(v[i]));
   return ret;
 }
 
@@ -518,15 +514,15 @@ static PyObject *convertIntArrToPyList3(const std::set<T>& v)
   PyObject *ret=PyList_New(size);
   typename std::set<T>::const_iterator it=v.begin();
   for(std::size_t i=0;i<size;i++,it++)
-    PyList_SetItem(ret,i,PyInt_FromLong(*it));
+    PyList_SetItem(ret,i,PyLong_FromLong(*it));
   return ret;
 }
 
 static bool convertPyObjectToStrNT(PyObject *obj, std::string& ret)
 {
-  if(PyString_Check(obj))
+  if(PyBytes_Check(obj))
     {
-      ret=PyString_AsString(obj);
+      ret=PyBytes_AsString(obj);
       return true;
     }
 #if PY_VERSION_HEX >= 0x03000000
@@ -542,8 +538,8 @@ static bool convertPyObjectToStrNT(PyObject *obj, std::string& ret)
 static std::string convertPyObjectToStr(PyObject *obj, const char *msg=NULL)
 {
   std::string ret;
-  if(PyString_Check(obj))
-    ret=PyString_AsString(obj);
+  if(PyBytes_Check(obj))
+    ret=PyBytes_AsString(obj);
 #if PY_VERSION_HEX >= 0x03000000
   else if(PyUnicode_Check(obj))
     ret=PyUnicode_AsUTF8(obj);
@@ -568,7 +564,7 @@ static PyObject *convertIntArrToPyListOfTuple(const T *vals, mcIdType nbOfComp, 
     {
       PyObject *t=PyTuple_New(nbOfComp);
       for(T j=0;j<nbOfComp;j++)
-        PyTuple_SetItem(t,j,PyInt_FromLong(vals[i*nbOfComp+j]));
+        PyTuple_SetItem(t,j,PyLong_FromLong(vals[i*nbOfComp+j]));
       PyList_SetItem(ret,i,t);
     }
   return ret;
@@ -584,9 +580,9 @@ static T *convertPyToNewIntArr2(PyObject *pyLi, mcIdType *size)
       for(mcIdType i=0;i<*size;i++)
         {
           PyObject *o=PyList_GetItem(pyLi,i);
-          if(PyInt_Check(o))
+          if(PyLong_Check(o))
             {
-              T val=(T)PyInt_AS_LONG(o);
+              T val=(T)PyLong_AsLong(o);
               tmp[i]=val;
             }
           else
@@ -604,9 +600,9 @@ static T *convertPyToNewIntArr2(PyObject *pyLi, mcIdType *size)
       for(mcIdType i=0;i<*size;i++)
         {
           PyObject *o=PyTuple_GetItem(pyLi,i);
-          if(PyInt_Check(o))
+          if(PyLong_Check(o))
             {
-              T val=(T)PyInt_AS_LONG(o);
+              T val=(T)PyLong_AsLong(o);
               tmp[i]=val;
             }
           else
@@ -629,8 +625,8 @@ static PyObject *convertFromVectorPairInt(const std::vector< std::pair<mcIdType,
   for(std::size_t i=0;i<arr.size();i++)
     {
       PyObject *t=PyTuple_New(2);
-      PyTuple_SetItem(t,0,PyInt_FromLong(arr[i].first));
-      PyTuple_SetItem(t,1,PyInt_FromLong(arr[i].second));
+      PyTuple_SetItem(t,0,PyLong_FromLong(arr[i].first));
+      PyTuple_SetItem(t,1,PyLong_FromLong(arr[i].second));
       PyList_SetItem(ret,i,t);
     }
   return ret;
@@ -652,13 +648,13 @@ static void convertPyToVectorPairInt(PyObject *pyLi, std::vector< std::pair<mcId
               if(sz2!=2)
                 throw INTERP_KERNEL::Exception(msg);
               PyObject *o_0=PyTuple_GetItem(o,0);
-              if(!PyInt_Check(o_0))
+              if(!PyLong_Check(o_0))
                 throw INTERP_KERNEL::Exception(msg);
               PyObject *o_1=PyTuple_GetItem(o,1);
-              if(!PyInt_Check(o_1))
+              if(!PyLong_Check(o_1))
                 throw INTERP_KERNEL::Exception(msg);
-              arr[i].first=(mcIdType)PyInt_AS_LONG(o_0);
-              arr[i].second=(mcIdType)PyInt_AS_LONG(o_1);
+              arr[i].first=(mcIdType)PyLong_AsLong(o_0);
+              arr[i].second=(mcIdType)PyLong_AsLong(o_1);
             }
           else
             throw INTERP_KERNEL::Exception(msg);
@@ -677,13 +673,13 @@ static void convertPyToVectorPairInt(PyObject *pyLi, std::vector< std::pair<mcId
               if(sz2!=2)
                 throw INTERP_KERNEL::Exception(msg);
               PyObject *o_0=PyTuple_GetItem(o,0);
-              if(!PyInt_Check(o_0))
+              if(!PyLong_Check(o_0))
                 throw INTERP_KERNEL::Exception(msg);
               PyObject *o_1=PyTuple_GetItem(o,1);
-              if(!PyInt_Check(o_1))
+              if(!PyLong_Check(o_1))
                 throw INTERP_KERNEL::Exception(msg);
-              arr[i].first=(mcIdType)PyInt_AS_LONG(o_0);
-              arr[i].second=(mcIdType)PyInt_AS_LONG(o_1);
+              arr[i].first=(mcIdType)PyLong_AsLong(o_0);
+              arr[i].second=(mcIdType)PyLong_AsLong(o_1);
             }
           else
             throw INTERP_KERNEL::Exception(msg);
@@ -732,9 +728,9 @@ static void convertPyToVectorPairStringInt(PyObject *pyLi, std::vector< std::pai
               PyObject *o_0=PyTuple_GetItem(o,0);
               PyObject *o_1=PyTuple_GetItem(o,1);
               arr[i].first=convertPyObjectToStr(o_0,msg);
-              if(!PyInt_Check(o_1))
+              if(!PyLong_Check(o_1))
                 throw INTERP_KERNEL::Exception(msg);
-              arr[i].second=(int)PyInt_AS_LONG(o_1);
+              arr[i].second=(int)PyLong_AsLong(o_1);
             }
           else
             throw INTERP_KERNEL::Exception(msg);
@@ -755,9 +751,9 @@ static void convertPyToVectorPairStringInt(PyObject *pyLi, std::vector< std::pai
               PyObject *o_0=PyTuple_GetItem(o,0);
               PyObject *o_1=PyTuple_GetItem(o,1);
               arr[i].first=convertPyObjectToStr(o_0,msg);
-              if(!PyInt_Check(o_1))
+              if(!PyLong_Check(o_1))
                 throw INTERP_KERNEL::Exception(msg);
-              arr[i].second=(int)PyInt_AS_LONG(o_1);
+              arr[i].second=(int)PyLong_AsLong(o_1);
             }
           else
             throw INTERP_KERNEL::Exception(msg);
@@ -777,9 +773,9 @@ static void convertPyToNewIntArr3(PyObject *pyLi, std::vector<T>& arr)
       for(std::size_t i=0;i<size;i++)
         {
           PyObject *o=PyList_GetItem(pyLi,i);
-          if(PyInt_Check(o))
+          if(PyLong_Check(o))
             {
-              T val=(T)PyInt_AS_LONG(o);
+              T val=(T)PyLong_AsLong(o);
               arr[i]=val;
             }
           else
@@ -793,9 +789,9 @@ static void convertPyToNewIntArr3(PyObject *pyLi, std::vector<T>& arr)
       for(std::size_t i=0;i<size;i++)
         {
           PyObject *o=PyTuple_GetItem(pyLi,i);
-          if(PyInt_Check(o))
+          if(PyLong_Check(o))
             {
-              T val=(T)PyInt_AS_LONG(o);
+              T val=(T)PyLong_AsLong(o);
               arr[i]=val;
             }
           else
@@ -819,9 +815,9 @@ static void convertPyToNewIntArr4(PyObject *pyLi, mcIdType recurseLev, mcIdType 
       for(std::size_t i=0;i<size;i++)
         {
           PyObject *o=PyList_GetItem(pyLi,i);
-          if(PyInt_Check(o))
+          if(PyLong_Check(o))
             {
-              mcIdType val=(mcIdType)PyInt_AS_LONG(o);
+              mcIdType val=(mcIdType)PyLong_AsLong(o);
               arr.push_back(val);
             }
           else
@@ -843,9 +839,9 @@ static void convertPyToNewIntArr4(PyObject *pyLi, mcIdType recurseLev, mcIdType 
       for(std::size_t i=0;i<size;i++)
         {
           PyObject *o=PyTuple_GetItem(pyLi,i);
-          if(PyInt_Check(o))
+          if(PyLong_Check(o))
             {
-              mcIdType val=ToIdType(PyInt_AS_LONG(o));
+              mcIdType val=ToIdType(PyLong_AsLong(o));
               arr.push_back(val);
             }
           else
@@ -909,9 +905,9 @@ template< class T >
 static void fillArrayWithPyListInt3(PyObject *pyLi, mcIdType& nbOfElt, std::vector<T>& ret)
 {
   static const char MSG[]="fillArrayWithPyListInt3 : It appears that the input list or tuple is composed by elts having different sizes !";
-  if(PyInt_Check(pyLi))
+  if(PyLong_Check(pyLi))
     {
-      T val=(T)PyInt_AS_LONG(pyLi);
+      T val=(T)PyLong_AsLong(pyLi);
       if(nbOfElt==-1)
         nbOfElt=1;
       else
@@ -1062,8 +1058,8 @@ static bool fillIntVector(PyObject *pyLi, std::vector<mcIdType>& vec)
       for(mcIdType i=0;i<sz;i++)
         {
           PyObject *o=PyList_GetItem(pyLi,i);
-          if(PyInt_Check(o))
-            vec[i]=ToIdType(PyInt_AS_LONG(o));
+          if(PyLong_Check(o))
+            vec[i]=ToIdType(PyLong_AsLong(o));
           else
             return false;
         }
@@ -1076,8 +1072,8 @@ static bool fillIntVector(PyObject *pyLi, std::vector<mcIdType>& vec)
       for(mcIdType i=0;i<sz;i++)
         {
           PyObject *o=PyTuple_GetItem(pyLi,i);
-          if(PyInt_Check(o))
-            vec[i]=ToIdType(PyInt_AS_LONG(o));
+          if(PyLong_Check(o))
+            vec[i]=ToIdType(PyLong_AsLong(o));
           else
             return false;
         }
@@ -1210,7 +1206,7 @@ static PyObject *convertCharArrToPyListOfTuple(const char *vals, int nbOfComp, m
   for(mcIdType i=0;i<nbOfTuples;i++)
     {
       std::copy(vals+i*nbOfComp,vals+(i+1)*nbOfComp,(char *)tmp);
-      PyList_SetItem(ret,i,PyString_FromString(tmp));
+      PyList_SetItem(ret,i,PyUnicode_FromString(tmp));
     }
   return ret;
 }
@@ -1229,9 +1225,9 @@ static double *convertPyToNewDblArr2(PyObject *pyLi, mcIdType *size)
               double val=PyFloat_AS_DOUBLE(o);
               tmp[i]=val;
             }
-          else if(PyInt_Check(o))
+          else if(PyLong_Check(o))
             {
-              long val0=PyInt_AS_LONG(o);
+              long val0=PyLong_AsLong(o);
               double val=(double)val0;
               tmp[i]=val;
             }
@@ -1255,9 +1251,9 @@ static double *convertPyToNewDblArr2(PyObject *pyLi, mcIdType *size)
               double val=PyFloat_AS_DOUBLE(o);
               tmp[i]=val;
             }
-          else if(PyInt_Check(o))
+          else if(PyLong_Check(o))
             {
-              long val0=PyInt_AS_LONG(o);
+              long val0=PyLong_AsLong(o);
               double val=(double)val0;
               tmp[i]=val;
             }
@@ -1286,9 +1282,9 @@ static void fillArrayWithPyListDbl3(PyObject *pyLi, mcIdType& nbOfElt, std::vect
       double val=PyFloat_AS_DOUBLE(pyLi);
       ret.push_back(val);
     }
-  else if(PyInt_Check(pyLi))
+  else if(PyLong_Check(pyLi))
     {
-      mcIdType val0=ToIdType(PyInt_AS_LONG(pyLi));
+      mcIdType val0=ToIdType(PyLong_AsLong(pyLi));
       double val=(double)val0;
       if(nbOfElt==-1)
         nbOfElt=1;
@@ -1446,9 +1442,9 @@ template< class T, class ARRAY >
 static void convertIntStarLikePyObjToCpp(PyObject *value, mcIdType& sw, T& iTyypp, std::vector<T>& stdvecTyypp, ARRAY *& daIntTyypp, typename MEDCoupling::Traits< T >::ArrayTuple *&daIntTuple)
 {
   sw=-1;
-  if(PyInt_Check(value))
+  if(PyLong_Check(value))
     {
-      iTyypp=(T)PyInt_AS_LONG(value);
+      iTyypp=(T)PyLong_AsLong(value);
       sw=1;
       return;
     }
@@ -1459,8 +1455,8 @@ static void convertIntStarLikePyObjToCpp(PyObject *value, mcIdType& sw, T& iTyyp
       for(std::size_t i=0;i<size;i++)
         {
           PyObject *o=PyTuple_GetItem(value,i);
-          if(PyInt_Check(o))
-            stdvecTyypp[i]=(T)PyInt_AS_LONG(o);
+          if(PyLong_Check(o))
+            stdvecTyypp[i]=(T)PyLong_AsLong(o);
           else
             {
               std::ostringstream oss; oss << "Tuple as been detected but element #" << i << " is not integer ! only tuples of integers accepted !";
@@ -1477,8 +1473,8 @@ static void convertIntStarLikePyObjToCpp(PyObject *value, mcIdType& sw, T& iTyyp
       for(std::size_t i=0;i<size;i++)
         {
           PyObject *o=PyList_GetItem(value,i);
-          if(PyInt_Check(o))
-            stdvecTyypp[i]=(T)PyInt_AS_LONG(o);
+          if(PyLong_Check(o))
+            stdvecTyypp[i]=(T)PyLong_AsLong(o);
           else
             {
               std::ostringstream oss; oss << "List as been detected but element #" << i << " is not integer ! only lists of integers accepted !";
@@ -1519,9 +1515,9 @@ template< class T >
 static const T *convertIntStarLikePyObjToCppIntStar(PyObject *value, mcIdType& sw, mcIdType& sz, T& iTyypp, std::vector<T>& stdvecTyypp)
 {
   sw=-1;
-  if(PyInt_Check(value))
+  if(PyLong_Check(value))
     {
-      iTyypp=(T)PyInt_AS_LONG(value);
+      iTyypp=(T)PyLong_AsLong(value);
       sw=1; sz=1;
       return &iTyypp;
     }
@@ -1532,8 +1528,8 @@ static const T *convertIntStarLikePyObjToCppIntStar(PyObject *value, mcIdType& s
       for(std::size_t i=0;i<size;i++)
         {
           PyObject *o=PyTuple_GetItem(value,i);
-          if(PyInt_Check(o))
-            stdvecTyypp[i]=(T)PyInt_AS_LONG(o);
+          if(PyLong_Check(o))
+            stdvecTyypp[i]=(T)PyLong_AsLong(o);
           else
             {
               std::ostringstream oss; oss << "Tuple as been detected but element #" << i << " is not integer ! only tuples of integers accepted !";
@@ -1550,8 +1546,8 @@ static const T *convertIntStarLikePyObjToCppIntStar(PyObject *value, mcIdType& s
       for(std::size_t i=0;i<size;i++)
         {
           PyObject *o=PyList_GetItem(value,i);
-          if(PyInt_Check(o))
-            stdvecTyypp[i]=(T)PyInt_AS_LONG(o);
+          if(PyLong_Check(o))
+            stdvecTyypp[i]=(T)PyLong_AsLong(o);
           else
             {
               std::ostringstream oss; oss << "List as been detected but element #" << i << " is not integer ! only lists of integers accepted !";
@@ -1610,9 +1606,9 @@ void considerPyObjAsATStarLikeObject(PyObject *value, mcIdType& sw, T& iTyypp, s
       sw=1;
       return;
     }
-  if(PyInt_Check(value))
+  if(PyLong_Check(value))
     {
-      iTyypp=(T)PyInt_AS_LONG(value);
+      iTyypp=(T)PyLong_AsLong(value);
       sw=1;
       return;
     }
@@ -1625,8 +1621,8 @@ void considerPyObjAsATStarLikeObject(PyObject *value, mcIdType& sw, T& iTyypp, s
           PyObject *o=PyTuple_GetItem(value,i);
           if(PyFloat_Check(o))
             stdvecTyypp[i]=(T)PyFloat_AS_DOUBLE(o);
-          else if(PyInt_Check(o))
-            stdvecTyypp[i]=(T)PyInt_AS_LONG(o);
+          else if(PyLong_Check(o))
+            stdvecTyypp[i]=(T)PyLong_AsLong(o);
           else
             {
               std::ostringstream oss; oss << "Tuple as been detected but element #" << i << " is not double ! only tuples of doubles accepted or integer !";
@@ -1645,8 +1641,8 @@ void considerPyObjAsATStarLikeObject(PyObject *value, mcIdType& sw, T& iTyypp, s
           PyObject *o=PyList_GetItem(value,i);
           if(PyFloat_Check(o))
             stdvecTyypp[i]=(T)PyFloat_AS_DOUBLE(o);
-          else if(PyInt_Check(o))
-            stdvecTyypp[i]=(T)PyInt_AS_LONG(o);
+          else if(PyLong_Check(o))
+            stdvecTyypp[i]=(T)PyLong_AsLong(o);
           else
             {
               std::ostringstream oss; oss << "List as been detected but element #" << i << " is not double ! only lists of doubles accepted or integer !";
@@ -1684,9 +1680,9 @@ static void convertDoubleStarLikePyObjToCpp(PyObject *value, mcIdType& sw, doubl
       sw=1;
       return;
     }
-  if(PyInt_Check(value))
+  if(PyLong_Check(value))
     {
-      iTyypp=(double)PyInt_AS_LONG(value);
+      iTyypp=(double)PyLong_AsLong(value);
       sw=1;
       return;
     }
@@ -1699,8 +1695,8 @@ static void convertDoubleStarLikePyObjToCpp(PyObject *value, mcIdType& sw, doubl
           PyObject *o=PyTuple_GetItem(value,i);
           if(PyFloat_Check(o))
             stdvecTyypp[i]=PyFloat_AS_DOUBLE(o);
-          else if(PyInt_Check(o))
-            stdvecTyypp[i]=(double)PyInt_AS_LONG(o);
+          else if(PyLong_Check(o))
+            stdvecTyypp[i]=(double)PyLong_AsLong(o);
           else
             {
               std::ostringstream oss; oss << "Tuple as been detected but element #" << i << " is not double ! only tuples of doubles accepted or integer !";
@@ -1719,8 +1715,8 @@ static void convertDoubleStarLikePyObjToCpp(PyObject *value, mcIdType& sw, doubl
           PyObject *o=PyList_GetItem(value,i);
           if(PyFloat_Check(o))
             stdvecTyypp[i]=PyFloat_AS_DOUBLE(o);
-          else if(PyInt_Check(o))
-            stdvecTyypp[i]=(double)PyInt_AS_LONG(o);
+          else if(PyLong_Check(o))
+            stdvecTyypp[i]=(double)PyLong_AsLong(o);
           else
             {
               std::ostringstream oss; oss << "List as been detected but element #" << i << " is not double ! only lists of doubles accepted or integer !";
@@ -1748,9 +1744,9 @@ void convertFPStarLikePyObjToCpp_2(PyObject *value, mcIdType& sw, T& val, typena
       sw=1;
       return;
     }
-  if(PyInt_Check(value))
+  if(PyLong_Check(value))
     {
-      val=(T)PyInt_AS_LONG(value);
+      val=(T)PyLong_AsLong(value);
       sw=1;
       return;
     }
@@ -1763,8 +1759,8 @@ void convertFPStarLikePyObjToCpp_2(PyObject *value, mcIdType& sw, T& val, typena
           PyObject *o=PyTuple_GetItem(value,i);
           if(PyFloat_Check(o))
             f[i]=(T)PyFloat_AS_DOUBLE(o);
-          else if(PyInt_Check(o))
-            f[i]=(T)PyInt_AS_LONG(o);
+          else if(PyLong_Check(o))
+            f[i]=(T)PyLong_AsLong(o);
           else
             {
               std::ostringstream oss; oss << "Tuple as been detected but element #" << i << " is not double ! only tuples of doubles accepted or integer !";
@@ -1783,8 +1779,8 @@ void convertFPStarLikePyObjToCpp_2(PyObject *value, mcIdType& sw, T& val, typena
           PyObject *o=PyList_GetItem(value,i);
           if(PyFloat_Check(o))
             f[i]=(T)PyFloat_AS_DOUBLE(o);
-          else if(PyInt_Check(o))
-            f[i]=(T)PyInt_AS_LONG(o);
+          else if(PyLong_Check(o))
+            f[i]=(T)PyLong_AsLong(o);
           else
             {
               std::ostringstream oss; oss << "List as been detected but element #" << i << " is not double ! only lists of doubles accepted or integer !";
@@ -1852,9 +1848,9 @@ static void convertIntStarOrSliceLikePyObjToCpp(PyObject *value, mcIdType nbelem
 {
   const char *msg="5 types accepted : integer, tuple of integer, list of integer, slice, DataArrayIdType, DataArrayIdTypeTuple";
   sw=-1;
-  if(PyInt_Check(value))
+  if(PyLong_Check(value))
     {
-      iTyypp=(T)PyInt_AS_LONG(value);
+      iTyypp=(T)PyLong_AsLong(value);
       sw=1;
       return;
     }
@@ -1865,8 +1861,8 @@ static void convertIntStarOrSliceLikePyObjToCpp(PyObject *value, mcIdType nbelem
       for(std::size_t i=0;i<size;i++)
         {
           PyObject *o=PyTuple_GetItem(value,i);
-          if(PyInt_Check(o))
-            stdvecTyypp[i]=(T)PyInt_AS_LONG(o);
+          if(PyLong_Check(o))
+            stdvecTyypp[i]=(T)PyLong_AsLong(o);
           else
             {
               std::ostringstream oss; oss << "Tuple as been detected but element #" << i << " is not integer ! only tuples of integers accepted !";
@@ -1883,8 +1879,8 @@ static void convertIntStarOrSliceLikePyObjToCpp(PyObject *value, mcIdType nbelem
       for(std::size_t i=0;i<size;i++)
         {
           PyObject *o=PyList_GetItem(value,i);
-          if(PyInt_Check(o))
-            stdvecTyypp[i]=(T)PyInt_AS_LONG(o);
+          if(PyLong_Check(o))
+            stdvecTyypp[i]=(T)PyLong_AsLong(o);
           else
             {
               std::ostringstream oss; oss << "List as been detected but element #" << i << " is not integer ! only lists of integers accepted !";
@@ -1959,9 +1955,9 @@ template< class TUPLE_T >
 static void convertObjToPossibleCpp22(PyObject *value, mcIdType nbelem, mcIdType& sw, mcIdType& iTyypp, std::vector<mcIdType>& stdvecTyypp, std::pair<mcIdType, std::pair<mcIdType,mcIdType> >& p, typename MEDCoupling::Traits< TUPLE_T >::ArrayTuple *& daIntTyypp)
 {
   sw=-1;
-  if(PyInt_Check(value))
+  if(PyLong_Check(value))
     {
-      iTyypp=ToIdType(PyInt_AS_LONG(value));
+      iTyypp=ToIdType(PyLong_AsLong(value));
       sw=1;
       return;
     }
@@ -1972,8 +1968,8 @@ static void convertObjToPossibleCpp22(PyObject *value, mcIdType nbelem, mcIdType
       for(std::size_t i=0;i<size;i++)
         {
           PyObject *o=PyTuple_GetItem(value,i);
-          if(PyInt_Check(o))
-            stdvecTyypp[i]=(mcIdType)PyInt_AS_LONG(o);
+          if(PyLong_Check(o))
+            stdvecTyypp[i]=(mcIdType)PyLong_AsLong(o);
           else
             {
               std::ostringstream oss; oss << "Tuple as been detected but element #" << i << " is not integer ! only tuples of integers accepted !";
@@ -1990,8 +1986,8 @@ static void convertObjToPossibleCpp22(PyObject *value, mcIdType nbelem, mcIdType
       for(std::size_t i=0;i<size;i++)
         {
           PyObject *o=PyList_GetItem(value,i);
-          if(PyInt_Check(o))
-            stdvecTyypp[i]=(mcIdType)PyInt_AS_LONG(o);
+          if(PyLong_Check(o))
+            stdvecTyypp[i]=(mcIdType)PyLong_AsLong(o);
           else
             {
               std::ostringstream oss; oss << "List as been detected but element #" << i << " is not integer ! only lists of integers accepted !";
@@ -2030,10 +2026,10 @@ static void convertObjToPossibleCpp6(PyObject *value, mcIdType& sw, char& cTyp, 
 {
   const char *msg="4 types accepted : string, list or tuple of strings having same size, not null DataArrayChar instance.";
   sw=-1;
-  if(PyString_Check(value))
+  if(PyBytes_Check(value))
     {
-      const char *pt=PyString_AsString(value);
-      Py_ssize_t sz=PyString_Size(value);
+      const char *pt=PyBytes_AsString(value);
+      Py_ssize_t sz=PyBytes_Size(value);
       if(sz==1)
         {
           cTyp=pt[0];
@@ -2198,9 +2194,9 @@ static const double *convertObjToPossibleCpp5_Safe(PyObject *value, mcIdType& sw
         }
       return &val;
     }
-  if(PyInt_Check(value))
+  if(PyLong_Check(value))
     {
-      val=(double)PyInt_AS_LONG(value);
+      val=(double)PyLong_AsLong(value);
       sw=1;
       if(nbTuplesExpected*nbCompExpected!=1)
         {
@@ -2306,9 +2302,9 @@ static const double *convertObjToPossibleCpp5_Safe2(PyObject *value, mcIdType& s
       nbTuples=1;
       return &val;
     }
-  if(PyInt_Check(value))
+  if(PyLong_Check(value))
     {
-      val=(double)PyInt_AS_LONG(value);
+      val=(double)PyLong_AsLong(value);
       sw=1;
       if(nbCompExpected!=1)
         {
@@ -2327,8 +2323,8 @@ static const double *convertObjToPossibleCpp5_Safe2(PyObject *value, mcIdType& s
           PyObject *o=PyTuple_GetItem(value,i);
           if(PyFloat_Check(o))
             f[i]=PyFloat_AS_DOUBLE(o);
-          else if(PyInt_Check(o))
-            f[i]=(double)PyInt_AS_LONG(o);
+          else if(PyLong_Check(o))
+            f[i]=(double)PyLong_AsLong(o);
           else
             {
               std::ostringstream oss; oss << "Tuple as been detected but element #" << i << " is not double ! only tuples of doubles accepted or integer !";
@@ -2353,8 +2349,8 @@ static const double *convertObjToPossibleCpp5_Safe2(PyObject *value, mcIdType& s
           PyObject *o=PyList_GetItem(value,i);
           if(PyFloat_Check(o))
             f[i]=PyFloat_AS_DOUBLE(o);
-          else if(PyInt_Check(o))
-            f[i]=(double)PyInt_AS_LONG(o);
+          else if(PyLong_Check(o))
+            f[i]=(double)PyLong_AsLong(o);
           else
             {
               std::ostringstream oss; oss << "List as been detected but element #" << i << " is not double ! only lists of doubles accepted or integer !";
@@ -2453,9 +2449,9 @@ static const double *convertObjToPossibleCpp5_SingleCompo(PyObject *value, mcIdT
       nbTuples=1;
       return &val;
     }
-  if(PyInt_Check(value))
+  if(PyLong_Check(value))
     {
-      val=(double)PyInt_AS_LONG(value);
+      val=(double)PyLong_AsLong(value);
       sw=1;
       nbTuples=1;
       return &val;
@@ -2469,8 +2465,8 @@ static const double *convertObjToPossibleCpp5_SingleCompo(PyObject *value, mcIdT
           PyObject *o=PyTuple_GetItem(value,i);
           if(PyFloat_Check(o))
             f[i]=PyFloat_AS_DOUBLE(o);
-          else if(PyInt_Check(o))
-            f[i]=(double)PyInt_AS_LONG(o);
+          else if(PyLong_Check(o))
+            f[i]=(double)PyLong_AsLong(o);
           else
             {
               std::ostringstream oss; oss << "Tuple as been detected but element #" << i << " is not double ! only tuples of doubles accepted or integer !";
@@ -2490,8 +2486,8 @@ static const double *convertObjToPossibleCpp5_SingleCompo(PyObject *value, mcIdT
           PyObject *o=PyList_GetItem(value,i);
           if(PyFloat_Check(o))
             f[i]=PyFloat_AS_DOUBLE(o);
-          else if(PyInt_Check(o))
-            f[i]=(double)PyInt_AS_LONG(o);
+          else if(PyLong_Check(o))
+            f[i]=(double)PyLong_AsLong(o);
           else
             {
               std::ostringstream oss; oss << "List as been detected but element #" << i << " is not double ! only lists of doubles accepted or integer !";
@@ -2613,16 +2609,16 @@ static typename MEDCoupling::Traits<T>::ArrayType *DataArrayT_New(PyObject *elt0
     {
       if(nbOfTuples)
         {
-          if(PyInt_Check(nbOfTuples))
+          if(PyLong_Check(nbOfTuples))
             {
-              mcIdType nbOfTuples1=ToIdType(PyInt_AS_LONG(nbOfTuples));
+              mcIdType nbOfTuples1=ToIdType(PyLong_AsLong(nbOfTuples));
               if(nbOfTuples1<0)
                 throw INTERP_KERNEL::Exception("DataArrayDouble::New : should be a positive set of allocated memory !");
               if(elt2)
                 {
-                  if(PyInt_Check(elt2))
+                  if(PyLong_Check(elt2))
                     {//DataArrayDouble.New([1.,3.,4.,5.],2,2)
-                      mcIdType nbOfCompo=ToIdType(PyInt_AS_LONG(elt2));
+                      mcIdType nbOfCompo=ToIdType(PyLong_AsLong(elt2));
                       if(nbOfCompo<0)
                         throw INTERP_KERNEL::Exception("DataArrayDouble::New : should be a positive number of components !");
                       MEDCoupling::MCAuto< typename MEDCoupling::Traits<T>::ArrayType > ret(MEDCoupling::Traits<T>::ArrayType::New());
@@ -2654,18 +2650,18 @@ static typename MEDCoupling::Traits<T>::ArrayType *DataArrayT_New(PyObject *elt0
           return ret.retn();
         }
     }
-  else if(PyInt_Check(elt0))
+  else if(PyLong_Check(elt0))
     {
-      mcIdType nbOfTuples1(ToIdType(PyInt_AS_LONG(elt0)));
+      mcIdType nbOfTuples1(ToIdType(PyLong_AsLong(elt0)));
       if(nbOfTuples1<0)
         throw INTERP_KERNEL::Exception("DataArrayDouble::New : should be a positive set of allocated memory !");
       if(nbOfTuples)
         {
           if(!elt2)
             {
-              if(PyInt_Check(nbOfTuples))
+              if(PyLong_Check(nbOfTuples))
                 {//DataArrayDouble.New(5,2)
-                  mcIdType nbOfCompo=ToIdType(PyInt_AS_LONG(nbOfTuples));
+                  mcIdType nbOfCompo=ToIdType(PyLong_AsLong(nbOfTuples));
                   if(nbOfCompo<0)
                     throw INTERP_KERNEL::Exception("DataArrayDouble::New : should be a positive number of components !");
                   MEDCoupling::MCAuto< typename MEDCoupling::Traits<T>::ArrayType > ret(MEDCoupling::Traits<T>::ArrayType::New());
@@ -3214,7 +3210,7 @@ void convertToVectMapIntDouble(PyObject *pyobj, std::vector<std::map<mcIdType,do
       std::map<mcIdType,double>& mapCpp(mCpp[i]);
       while(PyDict_Next(elt,&pos,&key,&value))
         {
-          if(!PyInt_Check(key))
+          if(!PyLong_Check(key))
             {
               std::ostringstream oss; oss << "convertToVectMapIntDouble : at pos # " << i << " of pylist the dict contains at pos " << pos << " a key not mappable to pyint !";
               throw INTERP_KERNEL::Exception(oss.str());
@@ -3224,7 +3220,7 @@ void convertToVectMapIntDouble(PyObject *pyobj, std::vector<std::map<mcIdType,do
               std::ostringstream oss; oss << "convertToVectMapIntDouble : at pos # " << i << " of pylist the dict contains at pos " << pos << " the value not mappable to pyfloat !";
               throw INTERP_KERNEL::Exception(oss.str());
             }
-          mapCpp[ToIdType(PyInt_AS_LONG(key))]=PyFloat_AS_DOUBLE(value);
+          mapCpp[ToIdType(PyLong_AsLong(key))]=PyFloat_AS_DOUBLE(value);
         }
     }
 }
