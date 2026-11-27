@@ -171,6 +171,7 @@ class MEDFileFields : public RefCountObject, public MEDFileFieldGlobsReal, publi
     ~MEDFileFields() {}
     MEDFileFields();
     MEDFileFields(med_idt fid, bool loadAll, const MEDFileMeshes *ms, const MEDFileEntities *entities);
+    void loadPartOfProfiles(const MEDFileMeshes *ms);
 
    private:
     std::vector<MCAuto<MEDFileAnyTypeFieldMultiTSWithoutSDA> > _fields;

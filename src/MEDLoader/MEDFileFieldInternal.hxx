@@ -238,6 +238,9 @@ class MEDFileFieldPerMeshPerTypePerDisc : public RefCountObject, public MEDFileW
     ) const;
     mcIdType fillTupleIds(mcIdType *ptToFill) const;
     static int ConvertType(TypeOfField type, mcIdType locId);
+    static DataArrayIdType *FindPartOfProfile(
+        const DataArrayIdType *pfl, const PartDefinition *pd, MCAuto<DataArrayIdType> *idsInPart = nullptr
+    );
     static std::vector<std::vector<const MEDFileFieldPerMeshPerTypePerDisc *> > SplitPerDiscretization(
         const std::vector<const MEDFileFieldPerMeshPerTypePerDisc *> &entries
     );

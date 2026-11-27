@@ -20251,6 +20251,93 @@ class MEDLoaderTest3(unittest.TestCase):
         )
         pass
 
+    @WriteInTmpDir
+    def testLoadPartOfFieldsWithProfiles(self):
+        """
+        Read part of fields with profiles (sorted or not, on cells, on Gauss points and on nodes, several time steps) :
+        the profiles are converted into the numbering of the part.
+        """
+        fileName = "Pyfile124.med"
+        arr = DataArrayDouble(6)
+        arr.iota()
+        m = MEDCouplingCMesh()
+        m.setCoords(arr, arr)
+        m = m.buildUnstructured()
+        m.setName("Mesh")
+        mm = MEDFileUMesh()
+        mm[0] = m
+        mm.write(fileName, 2)
+        # (field name, type of field, time step, profile, number of values per entity)
+        for name, tof, it, ids, nbv in [
+            ("FieldCell", ON_CELLS, 1, list(range(5, 15)), 1),
+            ("FieldCell", ON_CELLS, 2, [16, 3, 12, 11], 1),
+            ("FieldGauss", ON_GAUSS_PT, 1, [16, 3, 12], 2),
+            ("FieldNode", ON_NODES, 1, [20, 3, 7, 4, 30], 1),
+        ]:
+            pfl = DataArrayInt(ids)
+            pfl.setName("Pfl%s%d" % (name, it))
+            f = MEDCouplingFieldDouble(tof, ONE_TIME)
+            f.setName(name)
+            f.setTime(float(it), it, it)
+            if tof == ON_NODES:
+                f.setMesh(m)
+            else:
+                f.setMesh(m[pfl])
+            if tof == ON_GAUSS_PT:
+                f.setGaussLocalizationOnType(
+                    NORM_QUAD4, [-1, -1, 1, -1, 1, 1, -1, 1], [-0.5, 0, 0.5, 0], [1, 1]
+                )
+            arr = DataArrayDouble(nbv * len(ids))
+            arr.iota(100 * it + len(name))
+            f.setArray(arr)
+            ff = MEDFileField1TS()
+            ff.setFieldProfile(f, mm, 1 if tof == ON_NODES else 0, pfl)
+            ff.write(fileName, 0)
+        #
+        mm = MEDFileUMesh.LoadConnectivityOnlyPartOf(
+            fileName, "Mesh", [NORM_QUAD4], [10, 17, 1], -1, -1
+        )
+        mm.setPartDefOfCoords(PartDefinition.New(4, 21, 1))
+        ms = MEDFileMeshes()
+        ms.pushMesh(mm)
+        fs = MEDFileFields.LoadPartOf(fileName, False, ms)
+        fs.loadArraysIfNecessary()
+        fs2 = MEDFileFields.LoadPartOf(fileName, True, ms)
+        # (field name, time step, expected values, expected profile in the part)
+        for name, it, vals, ids in [
+            ("FieldCell", 1, [114, 115, 116, 117, 118], [0, 1, 2, 3, 4]),
+            ("FieldCell", 2, [209, 211, 212], [6, 2, 1]),
+            ("FieldGauss", 1, [110, 111, 114, 115], [6, 2]),
+            ("FieldNode", 1, [109, 111, 112], [16, 3, 0]),
+        ]:
+            f1 = fs[name][it, it]
+            pflName = f1.getFieldSplitedByType()[0][1][0][2]
+            self.assertTrue(
+                f1.getUndergroundDataArray().isEqual(DataArrayDouble(vals), 1e-12)
+            )
+            self.assertTrue(
+                fs.getProfile(pflName).isEqualWithoutConsideringStr(DataArrayInt(ids))
+            )
+            self.assertTrue(
+                fs2[name][it, it]
+                .getUndergroundDataArray()
+                .isEqual(DataArrayDouble(vals), 1e-12)
+            )
+        # no entity of the profiles in the part
+        mm = MEDFileUMesh.LoadConnectivityOnlyPartOf(
+            fileName, "Mesh", [NORM_QUAD4], [20, 25, 1], -1, -1
+        )
+        mm.setPartDefOfCoords(PartDefinition.New(31, 36, 1))
+        ms = MEDFileMeshes()
+        ms.pushMesh(mm)
+        fs = MEDFileFields.LoadPartOf(fileName, False, ms)
+        fs.loadArraysIfNecessary()
+        for name in ["FieldCell", "FieldGauss", "FieldNode"]:
+            self.assertEqual(
+                fs[name][1, 1].getUndergroundDataArray().getNumberOfTuples(), 0
+            )
+        pass
+
     pass
 
 
