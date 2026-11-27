@@ -110,9 +110,9 @@ MEDFilterEntity::fill(
             profileName,
             /*start*/ ToMedInt(strt + 1),
             /*stride*/ ToMedInt(step),
-            /*count*/ 1,
-            /*blocksize*/ ToMedInt(nbOfEltsToLoad),
-            /*lastblocksize=useless because count=1*/ 0,
+            /*count*/ step == 1 ? 1 : ToMedInt(nbOfEltsToLoad),
+            /*blocksize*/ step == 1 ? ToMedInt(nbOfEltsToLoad) : 1,
+            /*lastblocksize=useless because count=1 or blocksize=1*/ 0,
             _filter.get()
         );
         return;
