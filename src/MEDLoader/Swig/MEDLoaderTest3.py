@@ -16163,6 +16163,36 @@ class MEDLoaderTest3(unittest.TestCase):
         pass
 
     @WriteInTmpDir
+    def testMEDFileJointChangeMeshNames(self):
+        fileNameWr = "Pyfile93_1.med"
+        mm = MEDFileUMesh()
+        mm.setCoords(DataArrayDouble([(0, 0, 0), (1, 0, 0), (2, 0, 0)]))
+        mm.setName("maa1")
+        step = MEDFileJointOneStep()
+        step.pushCorrespondence(MEDFileJointCorrespondence(DataArrayInt([1, 2])))
+        joint = MEDFileJoint()
+        joint.pushStep(step)
+        joint.setLocalMeshName("maa1")
+        joint.setRemoteMeshName("maa1")
+        joint.setJointName("joint_1")
+        joint.setDomainNumber(1)
+        joints = MEDFileJoints()
+        joints.pushJoint(joint)
+        mm.setJoints(joints)
+        meshes = MEDFileMeshes()
+        meshes.pushMesh(mm)
+        data = MEDFileData()
+        data.setMeshes(meshes)
+        data.changeMeshNames([("maa1", "maa2")])
+        data.write(fileNameWr, 2)
+        #
+        mm = MEDFileMesh.New(fileNameWr)
+        self.assertEqual(mm.getName(), "maa2")
+        self.assertEqual(mm.getJoints()[0].getLocalMeshName(), "maa2")
+        self.assertEqual(mm.getJoints()[0].getRemoteMeshName(), "maa2")
+        pass
+
+    @WriteInTmpDir
     def testMEDFileJoint1(self):
         node_correspond = MEDFileJointCorrespondence(
             DataArrayInt([1, 2, 3, 4, 5, 6, 7, 8])

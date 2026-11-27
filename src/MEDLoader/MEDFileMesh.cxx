@@ -296,6 +296,19 @@ MEDFileMesh::clearNonDiscrAttributes() const
 bool
 MEDFileMesh::changeNames(const std::vector<std::pair<std::string, std::string>> &modifTab)
 {
+    for (int i = 0; i < getNumberOfJoints(); i++)
+    {
+        MEDFileJoint *joint(getJoints()->getJointAtPos(i));
+        for (std::vector<std::pair<std::string, std::string>>::const_iterator it = modifTab.begin();
+             it != modifTab.end();
+             it++)
+        {
+            if ((*it).first == joint->getLocalMeshName())
+                joint->setLocalMeshName((*it).second);
+            if ((*it).first == joint->getRemoteMeshName())
+                joint->setRemoteMeshName((*it).second);
+        }
+    }
     for (std::vector<std::pair<std::string, std::string>>::const_iterator it = modifTab.begin(); it != modifTab.end();
          it++)
     {
