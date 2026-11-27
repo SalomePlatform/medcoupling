@@ -4575,6 +4575,24 @@ MEDFileUMesh::getPartDefAtLevel(int meshDimRelToMaxExt, INTERP_KERNEL::Normalize
     return l1->getPartDef(gt);
 }
 
+/*!
+ * This method sets the part of nodes of \a this in the file. It allows to read a part of the fields on nodes with
+ * MEDFileFields::LoadPartOf using a mesh read with MEDFileUMesh::LoadConnectivityOnlyPartOf.
+ *
+ * \param [in] pd - the part definition of nodes (or null). The reference is incremented.
+ * \sa MEDFileUMesh::LoadPartCoords
+ */
+void
+MEDFileUMesh::setPartDefOfCoords(PartDefinition *pd)
+{
+    if (pd && _coords.isNotNull() && pd->getNumberOfElems() != _coords->getNumberOfTuples())
+        THROW_IK_EXCEPTION(
+            "MEDFileUMesh::setPartDefOfCoords : number of elements of part definition ("
+            << pd->getNumberOfElems() << ") must be equal to number of nodes (" << _coords->getNumberOfTuples() << ") !"
+        );
+    _part_coords.takeRef(pd);
+}
+
 mcIdType
 MEDFileUMesh::getNumberOfNodes() const
 {

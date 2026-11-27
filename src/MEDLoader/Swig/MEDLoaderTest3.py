@@ -20206,6 +20206,51 @@ class MEDLoaderTest3(unittest.TestCase):
         self.assertTrue( mm2.getFamilyFieldAtLevel(1).isEqualWithoutConsideringStr( DataArrayInt([103,104,105]) ) )
         # fmt: on
 
+    @WriteInTmpDir
+    def testLoadPartOfNodesIndependentOfCells(self):
+        """
+        Read part of fields on nodes with a part of nodes independent of the part of cells (setPartDefOfCoords).
+        """
+        fileName = "Pyfile123.med"
+        arr = DataArrayDouble(6)
+        arr.iota()
+        m = MEDCouplingCMesh()
+        m.setCoords(arr, arr)
+        m = m.buildUnstructured()
+        m.setName("Mesh")
+        WriteUMesh(fileName, m, True)
+        f = MEDCouplingFieldDouble(ON_NODES, ONE_TIME)
+        f.setMesh(m)
+        f.setName("FieldNode")
+        arr = DataArrayDouble(36)
+        arr.iota()
+        f.setArray(arr)
+        WriteFieldUsingAlreadyWrittenMesh(fileName, f)
+        #
+        mm = MEDFileUMesh.LoadConnectivityOnlyPartOf(
+            fileName, "Mesh", [NORM_QUAD4], [10, 17, 1], -1, -1
+        )
+        self.assertTrue(mm.getPartDefAtLevel(1) is None)
+        mm.setPartDefOfCoords(PartDefinition.New(20, 30, 1))
+        self.assertEqual(mm.getPartDefAtLevel(1).getSlice(), slice(20, 30, 1))
+        ms = MEDFileMeshes()
+        ms.pushMesh(mm)
+        fs = MEDFileFields.LoadPartOf(fileName, False, ms)
+        fs[0][0].loadArrays()
+        self.assertTrue(
+            fs[0][0]
+            .getUndergroundDataArray()
+            .isEqual(DataArrayDouble(list(range(20, 30))), 1e-12)
+        )
+        #
+        mm = MEDFileUMesh.LoadPartOf(
+            fileName, "Mesh", [NORM_QUAD4], [10, 17, 1], -1, -1
+        )
+        self.assertRaises(
+            InterpKernelException, mm.setPartDefOfCoords, PartDefinition.New(20, 30, 1)
+        )
+        pass
+
     pass
 
 

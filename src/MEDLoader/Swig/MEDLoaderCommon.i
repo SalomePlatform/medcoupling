@@ -1507,6 +1507,7 @@ namespace MEDCoupling
     void setFamilyNameAttachedOnId(int id, const std::string& newFamName);
     void setCoords(DataArrayDouble *coords);
     void setCoordsForced(DataArrayDouble *coords);
+    void setPartDefOfCoords(PartDefinition *pd);
     void eraseGroupsAtLevel(int meshDimRelToMaxExt);
     void removeMeshAtLevel(int meshDimRelToMax);
     void setMeshAtLevel(int meshDimRelToMax, MEDCoupling1GTUMesh *m);

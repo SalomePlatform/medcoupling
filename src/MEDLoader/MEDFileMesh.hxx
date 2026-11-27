@@ -441,6 +441,7 @@ class MEDFileUMesh : public MEDFileMesh
     MEDLOADER_EXPORT const PartDefinition *getPartDefAtLevel(
         int meshDimRelToMaxExt, INTERP_KERNEL::NormalizedCellType gt = INTERP_KERNEL::NORM_ERROR
     ) const;
+    MEDLOADER_EXPORT void setPartDefOfCoords(PartDefinition *pd);
     MEDLOADER_EXPORT mcIdType getNumberOfNodes() const;
     MEDLOADER_EXPORT mcIdType getNumberOfCellsAtLevel(int meshDimRelToMaxExt) const;
     MEDLOADER_EXPORT bool hasImplicitPart() const;
