@@ -69,8 +69,20 @@ if(APPLE)
   # Use @rpath install names and embed the install lib dir plus the dirs of all
   # linked prerequisites (hdf5, medfile, scotch...) so no DYLD_LIBRARY_PATH is needed.
   set(CMAKE_MACOSX_RPATH ON)
-  set(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib")
+  # append: keep what SalomeSetupPlatform may already have set
+  list(APPEND CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib")
   set(CMAKE_INSTALL_RPATH_USE_LINK_PATH ON)
+  # 4. Python extension modules (SWIG, MODULE libraries) do not link libpython:
+  # its symbols are taken from the process that imports them (python3 or a
+  # SALOME container). Linking it could load a second interpreter.
+  set(CMAKE_MODULE_LINKER_FLAGS "${CMAKE_MODULE_LINKER_FLAGS} -undefined dynamic_lookup")
+  # clang contracts a*b+c into one FMA instruction (-ffp-contract=on by default),
+  # always available on Apple Silicon: results then differ in the last bits from
+  # Linux x86_64 (gcc, no FMA), which is enough to flip geometric decisions taken
+  # on exact boundaries (point on an edge, half circle +/-pi...) and to break the
+  # tests whose reference values come from Linux. Keep separate mul and add.
+  set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -ffp-contract=off")
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -ffp-contract=off")
 endif()
 
 # [ABN]: use the below for aggressive code quality check: if( EXISTS "aaaa")
@@ -268,8 +280,17 @@ if(MEDCOUPLING_ENABLE_SHAPERECOGN)
           list(APPEND CMAKE_PREFIX_PATH "${OPENBLAS_ROOT_DIR}")
           find_package(OpenBLAS REQUIRED)
         else(OPENBLAS_ROOT_DIR)
-          message(FATAL_ERROR "Could not find OpenBLAS: set OPENBLAS_ROOT_DIR")
+          # OpenBLAS may also be reachable through CMAKE_PREFIX_PATH
+          find_package(OpenBLAS QUIET)
+          if(NOT OpenBLAS_FOUND)
+            message(FATAL_ERROR "Could not find OpenBLAS: set OPENBLAS_ROOT_DIR")
+          endif()
         endif(OPENBLAS_ROOT_DIR)
+        # FindLAPACK would pick Accelerate first on Apple: LAPACKE comes from
+        # OpenBLAS, so take LAPACK/BLAS from it too (one implementation only)
+        if(NOT BLA_VENDOR)
+          set(BLA_VENDOR OpenBLAS)
+        endif()
     endif(NOT APPLE)
     set(LAPACK_ROOT_DIR
         $ENV{LAPACK_ROOT_DIR}
@@ -284,7 +305,12 @@ if(MEDCOUPLING_ENABLE_SHAPERECOGN)
     if (NOT APPLE)
         find_library(LAPACKE_LIB NAMES lapacke REQUIRED)
     else()
-        find_library(LAPACKE_LIB NAMES openblas REQUIRED)
+        if(OpenBLAS_LIBRARIES)
+          # library found by find_package(OpenBLAS) itself
+          set(LAPACKE_LIB ${OpenBLAS_LIBRARIES})
+        else()
+          find_library(LAPACKE_LIB NAMES openblas REQUIRED)
+        endif()
     endif(NOT APPLE)
     set(LAPACK_LIBRARIES ${LAPACKE_LIB} ${LAPACK_LIBRARIES} ${BLAS_LIBRARIES}
                          ${CBLAS_LIBRARIES})
@@ -375,6 +401,11 @@ if(MEDCOUPLING_ENABLE_PYTHON)
   if(MEDCOUPLING_SWIG4_COMPAT)
     list(APPEND CMAKE_SWIG_FLAGS "-DMEDCOUPLING_SWIG4_COMPAT")
   endif()
+  if(APPLE)
+    # mcIdType (std::int64_t) is "long long" on macOS: every .i file must see
+    # the APPLE typedefs of MEDCouplingCommon.i, not only those tagged one by one
+    list(APPEND CMAKE_SWIG_FLAGS "-DAPPLE")
+  endif()
 endif(MEDCOUPLING_ENABLE_PYTHON)
 
 if(MEDCOUPLING_BUILD_DOC)
@@ -455,6 +486,26 @@ mark_as_advanced(
   MEDCOUPLING_INSTALL_RES)
 mark_as_advanced(MEDCOUPLING_INSTALL_PYTHON MEDCOUPLING_INSTALL_PYTHON_SHARED
                  MEDCOUPLING_INSTALL_RES_DATA MEDCOUPLING_INSTALL_DOC)
+
+if(APPLE)
+  # Relative rpaths to the MEDCoupling libs, from every install dir holding
+  # binaries: the install keeps working once moved (DMG), the absolute
+  # entries above only serve on the build machine.
+  set(_mc_bin_dirs ${MEDCOUPLING_INSTALL_LIBS} ${MEDCOUPLING_INSTALL_BINS}
+                   ${MEDCOUPLING_INSTALL_TESTS})
+  if(MEDCOUPLING_ENABLE_PYTHON)
+    list(APPEND _mc_bin_dirs ${MEDCOUPLING_INSTALL_PYTHON})
+  endif()
+  foreach(_mc_dir ${_mc_bin_dirs})
+    file(RELATIVE_PATH _mc_rel "/_root_/${_mc_dir}" "/_root_/${MEDCOUPLING_INSTALL_LIBS}")
+    if("${_mc_rel}" STREQUAL "")
+      list(APPEND CMAKE_INSTALL_RPATH "@loader_path")
+    else()
+      list(APPEND CMAKE_INSTALL_RPATH "@loader_path/${_mc_rel}")
+    endif()
+  endforeach()
+  list(REMOVE_DUPLICATES CMAKE_INSTALL_RPATH)
+endif()
 
 # Header configuration
 # ====================

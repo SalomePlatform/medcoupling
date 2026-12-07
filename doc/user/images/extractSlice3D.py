@@ -34,7 +34,7 @@ ipar.append("AP_MODULES_LIST", "ParaViS")
 
 import sys
 
-if sys.platform == "win32":
+if sys.platform in ("win32", "darwin"):
     from MEDCouplingCompat import *
 else:
     from MEDCoupling import *

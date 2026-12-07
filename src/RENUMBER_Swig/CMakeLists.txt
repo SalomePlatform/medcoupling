@@ -72,7 +72,7 @@ else()
 endif()
 
 swig_link_libraries(MEDRenumber ${PLATFORM_LIBS} renumbercpp)
-if(WIN32 OR APPLE)
+if(WIN32)
   # PYTHON_LIBRARIES only needed on win32 see
   # https://www.python.org/dev/peps/pep-0513/#libpythonx-y-so-1
   swig_link_libraries(MEDRenumber ${PYTHON_LIBRARIES})

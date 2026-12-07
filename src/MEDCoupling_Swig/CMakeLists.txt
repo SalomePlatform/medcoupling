@@ -102,7 +102,8 @@ if(MEDCOUPLING_BUILD_DOC)
 endif()
 
 IF(WIN32 OR APPLE)
-  # Under Windows MEDCoupling conflicts wiht medcoupling from PyWrapping
+  # Under Windows and macOS (case-insensitive file systems) MEDCoupling
+  # conflicts with medcoupling from PyWrapping
   set(MEDCouling_target_name MEDCouplingCompat)
   set_property(SOURCE MEDCoupling.i PROPERTY SWIG_MODULE_NAME MEDCouplingCompat)
   if(WIN32)
@@ -130,7 +131,7 @@ else()
 endif()
 
 swig_link_libraries(${MEDCouling_target_name} ${PLATFORM_LIBS} medcouplingcpp)
-if(WIN32 OR CYGWIN OR APPLE)
+if(WIN32 OR CYGWIN)
   # PYTHON_LIBRARIES only needed on win32 see
   # https://www.python.org/dev/peps/pep-0513/#libpythonx-y-so-1
   swig_link_libraries(${MEDCouling_target_name} ${PYTHON_LIBRARIES})
@@ -173,7 +174,7 @@ else()
 endif()
 
 swig_link_libraries(MEDCouplingRemapper medcouplingremapper)
-if(WIN32 OR CYGWIN OR APPLE)
+if(WIN32 OR CYGWIN)
   # PYTHON_LIBRARIES only needed on win32 see
   # https://www.python.org/dev/peps/pep-0513/#libpythonx-y-so-1
   swig_link_libraries(MEDCouplingRemapper ${PYTHON_LIBRARIES})

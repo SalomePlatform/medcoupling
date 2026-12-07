@@ -421,6 +421,10 @@ GlobalDict::printSelf() const
 
 #endif
 
+#if defined(__APPLE__)
+#include <iostream>
+#endif
+
 void
 MEDCoupling::TrapHwOverflow()
 {
@@ -440,6 +444,21 @@ MEDCoupling::TrapHwOverflow()
     THROW_IK_EXCEPTION("TrapHwOverflow not implemented for this architecture");
 #endif
     fesetenv(&env);
+#if defined(__aarch64__) || defined(__arm64__)
+    // Apple Silicon does not implement trapped floating point exceptions:
+    // FPCR.OFE reads back as 0 and overflows go on silently. Say it once
+    // instead of letting the caller believe overflows are trapped.
+    fenv_t check;
+    fegetenv(&check);
+    static bool warned = false;
+    if (!(check.__fpcr & __fpcr_trap_overflow) && !warned)
+    {
+        warned = true;
+        std::cerr << "MEDCoupling::TrapHwOverflow : floating point overflow trapping "
+                     "is not supported by this processor, overflows will not be trapped"
+                  << std::endl;
+    }
+#endif
 #else
     feenableexcept(FE_OVERFLOW);
 #endif

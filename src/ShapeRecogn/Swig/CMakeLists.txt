@@ -71,8 +71,14 @@ else()
     SOURCES ShapeRecogn.i)
 endif()
 
+if(APPLE)
+  # macOS: no libpython, symbols resolved at import (-undefined dynamic_lookup)
+  swig_link_libraries(ShapeRecogn ${PLATFORM_LIBS}
+                      shaperecogn medloader medcouplingcpp)
+else()
 swig_link_libraries(ShapeRecogn ${PYTHON_LIBRARIES} ${PLATFORM_LIBS}
                     shaperecogn medloader medcouplingcpp)
+endif()
 swig_check_generation(ShapeRecogn)
 if(WIN32 AND NOT MINGW)
   set_target_properties(_ShapeRecogn PROPERTIES DEBUG_OUTPUT_NAME

@@ -24,7 +24,7 @@ from math import pi, sqrt
 
 import numpy
 
-if sys.platform == "win32":
+if sys.platform in ("win32", "darwin"):
     import MEDCouplingCompat as MEDCoupling
 else:
     import MEDCoupling

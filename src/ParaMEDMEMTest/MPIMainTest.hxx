@@ -36,6 +36,9 @@
 #if !defined(WIN32) && !defined(__APPLE__)
 #include <fpu_control.h>
 #endif
+#if defined(__APPLE__)
+#include <fenv.h>
+#endif
 
 // ============================================================================
 /*!
@@ -50,6 +53,17 @@ main(int argc, char *argv[])
 #if !defined(WIN32) && !defined(__APPLE__)
     fpu_control_t cw = _FPU_DEFAULT & ~(_FPU_MASK_IM | _FPU_MASK_ZM | _FPU_MASK_OM);
     _FPU_SETCW(cw);
+#endif
+#if defined(__APPLE__) && (defined(__x86_64__) || defined(__i386__))
+    // macOS has no fpu_control.h: same x87 control word as _FPU_SETCW above
+    // (invalid, divide-by-zero and overflow unmasked). Nothing to do on Apple
+    // Silicon, which does not trap floating point exceptions.
+    {
+        fenv_t env;
+        fegetenv(&env);
+        env.__control &= ~(FE_INVALID | FE_DIVBYZERO | FE_OVERFLOW);
+        fesetenv(&env);
+    }
 #endif
     MPI_Init(&argc, &argv);
     int rank;

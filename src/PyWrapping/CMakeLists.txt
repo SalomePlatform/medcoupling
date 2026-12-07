@@ -77,7 +77,7 @@ include_directories(
   ${PROJECT_BINARY_DIR}/doc)
 
 set(medcoupling_LIB_dependancies ${PLATFORM_LIBS} medcouplingremapper medicoco)
-if(WIN32 OR CYGWIN OR APPLE)
+if(WIN32 OR CYGWIN)
   # PYTHON_LIBRARIES only needed on win32 see
   # https://www.python.org/dev/peps/pep-0513/#libpythonx-y-so-1
   list(APPEND medcoupling_LIB_dependancies ${PYTHON_LIBRARIES})
