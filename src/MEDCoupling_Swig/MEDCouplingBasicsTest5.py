@@ -1259,15 +1259,29 @@ class MEDCouplingBasicsTest5(unittest.TestCase):
         m = MEDCoupling1SGTUMesh("m", NORM_QUAD4)
         mem_m = m.getHeapMemorySize()
         m.allocateCells(5)
-        self.assertIn(
-            m.getHeapMemorySize() - mem_m,
-            list(
-                range(
-                    5 * 4 * MEDCouplingSizeOfIDs() // 8,
-                    5 * 4 * MEDCouplingSizeOfIDs() // 8 + 32,
-                )
-            ),
-        )
+        if sys.platform == "darwin":
+            # libc++: an empty std::string has a capacity of 22 (15 with libstdc++),
+            # counted for the name and the component info of the new array
+            # (160 + 22 + 1 + 22 = 205 instead of 191)
+            self.assertIn(
+                m.getHeapMemorySize() - mem_m,
+                list(
+                    range(
+                        5 * 4 * MEDCouplingSizeOfIDs() // 8,
+                        5 * 4 * MEDCouplingSizeOfIDs() // 8 + 48,
+                    )
+                ),
+            )
+        else:
+            self.assertIn(
+                m.getHeapMemorySize() - mem_m,
+                list(
+                    range(
+                        5 * 4 * MEDCouplingSizeOfIDs() // 8,
+                        5 * 4 * MEDCouplingSizeOfIDs() // 8 + 32,
+                    )
+                ),
+            )
         self.assertEqual(m.getNodalConnectivity().getNbOfElemAllocated(), 20)
         m.setCoords(um.getCoords())
         m.insertNextCell([1, 0, 6, 7])
@@ -5935,7 +5949,11 @@ class MEDCouplingBasicsTest5(unittest.TestCase):
                 1e-12,
             )
         )
-        self.assertAlmostEqual(1.0, d.getMeasureField(False).accumulate()[0], 1e-13)
+        if sys.platform == "darwin":
+            # 1e-13 is passed as "places": TypeError as soon as the sum is not exactly 1.0
+            self.assertAlmostEqual(1.0, d.getMeasureField(False).accumulate()[0], delta=1e-13)
+        else:
+            self.assertAlmostEqual(1.0, d.getMeasureField(False).accumulate()[0], 1e-13)
         pass
 
     def testDualMesh2D1(self):

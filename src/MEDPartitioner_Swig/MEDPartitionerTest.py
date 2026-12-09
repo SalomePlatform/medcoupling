@@ -77,6 +77,32 @@ class MEDPartitionerTest(unittest.TestCase):
         self.assertEqual(3, meshes.getMeshAtPos(2).getJoints().getNumberOfJoints())
         self.assertEqual(3, meshes.getMeshAtPos(3).getJoints().getNumberOfJoints())
         joints = meshes.getMeshAtPos(0).getJoints()
+        import sys
+
+        if sys.platform == "darwin":
+            # macOS: METIS (GKlib built without GKRAND) draws its random numbers
+            # with the libc rand(), whose sequence differs from glibc: the 4
+            # quadrants of the grid get other domain numbers than on Linux. Check
+            # the topology of the partition instead of its numbering: 2 edge
+            # neighbours (2 correspondences: nodes and the 2 facing cells) and
+            # 1 corner neighbour (1 correspondence: the shared node).
+            nbCorr = {}
+            for i in range(joints.getNumberOfJoints()):
+                joint = joints.getJointAtPos(i)
+                step = joint.getStepAtPos(0)
+                nbCorr[joint.getDomainNumber()] = step.getNumberOfCorrespondences()
+                if step.getNumberOfCorrespondences() == 2:
+                    found = 0
+                    for ii in range(step.getNumberOfCorrespondences()):
+                        correspond = step.getCorrespondenceAtPos(ii)
+                        if correspond.getLocalGeometryType() == NORM_QUAD4:
+                            found += 1
+                            self.assertEqual(NORM_QUAD4, correspond.getRemoteGeometryType())
+                            self.assertEqual(4, correspond.getCorrespondence().getNbOfElems())
+                    self.assertEqual(1, found)
+            self.assertEqual([1, 2, 3], sorted(nbCorr))
+            self.assertEqual([1, 2, 2], sorted(nbCorr.values()))
+            return
         self.assertEqual(1, joints.getJointAtPos(0).getDomainNumber(), 1)
         # VSR (10/05/2016): changed to work with metis 5.1... to be confirmed!
         # self.assertEqual( 2, joints.getJointAtPos(1).getDomainNumber(), 2)

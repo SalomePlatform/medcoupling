@@ -60,9 +60,9 @@ set(SWIG_MODULE_ParaMEDMEM_EXTRA_DEPS
     ${medcoupling_HEADERS_HXX} ${medcoupling_HEADERS_TXX}
     ${interpkernel_HEADERS_HXX} ${interpkernel_HEADERS_TXX})
 
-if(APPLE)
-  set_property(SOURCE ParaMEDMEM.i PROPERTY COMPILE_DEFINITIONS APPLE)
-endif()
+IF(APPLE)
+  SET_PROPERTY(SOURCE ParaMEDMEM.i PROPERTY COMPILE_DEFINITIONS APPLE)
+ENDIF()
 
 if(${CMAKE_VERSION} VERSION_LESS "3.8.0")
   swig_add_module(ParaMEDMEM python ParaMEDMEM.i)

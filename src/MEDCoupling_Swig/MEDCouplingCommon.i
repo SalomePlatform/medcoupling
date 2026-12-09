@@ -702,6 +702,13 @@ namespace MEDCoupling
   class MEDCouplingUMesh;
   class MEDCouplingCMesh;
   class MEDCouplingFieldDouble;
+#if defined(APPLE)
+  // MEDCouplingUMesh::convertToQuadraticBasedOnSeg3 uses MEDCoupling1SGTUMesh
+  // before its declaration: without this, SWIG wraps it as an unknown global
+  // type and rejects every MEDCoupling1SGTUMesh ("argument 2 of type
+  // 'MEDCoupling1SGTUMesh *'"). Not specific to macOS.
+  class MEDCoupling1SGTUMesh;
+#endif
 
   %extend RefCountObject
   {

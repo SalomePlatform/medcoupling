@@ -35,7 +35,18 @@ def checkFreeMemory(size):
     """
     ret = True
     dic = {}
-    if platform not in ["win32"]:
+    if platform == "darwin":
+        # macOS: no /proc, free memory from vm_stat (free + inactive + speculative pages)
+        import re, subprocess
+        try:
+            out = subprocess.run(["vm_stat"], stdout=subprocess.PIPE, universal_newlines=True).stdout
+            pagesize = int(re.search(r"page size of (\d+) bytes", out).group(1))
+            pages = dict((m.group(1), int(m.group(2))) for m in re.finditer(r"^Pages ([^:]+):\s+(\d+)\.", out, re.M))
+            free = pages.get("free", 0) + pages.get("inactive", 0) + pages.get("speculative", 0)
+            ret = free * pagesize // 1024 > size
+        except Exception:
+            pass
+    if platform not in ["win32", "darwin"]:
         with open("/proc/meminfo", "r") as mem:
             tmp = 0
             for i in mem:

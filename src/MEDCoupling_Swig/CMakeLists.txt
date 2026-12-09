@@ -101,8 +101,9 @@ if(MEDCOUPLING_BUILD_DOC)
        ${PROJECT_BINARY_DIR}/doc/MEDCoupling_doc.i swig_ready)
 endif()
 
-if(WIN32)
-  # Under Windows MEDCoupling conflicts wiht medcoupling from PyWrapping
+IF(WIN32 OR APPLE)
+  # Under Windows and macOS (case-insensitive file systems) MEDCoupling
+  # conflicts with medcoupling from PyWrapping
   set(MEDCouling_target_name MEDCouplingCompat)
   set_property(SOURCE MEDCoupling.i PROPERTY SWIG_MODULE_NAME MEDCouplingCompat)
   if(WIN32)
@@ -191,7 +192,7 @@ install(TARGETS ${SWIG_MODULE_${MEDCouling_target_name}_REAL_NAME}
         DESTINATION ${MEDCOUPLING_INSTALL_PYTHON})
 
 set(PYFILES_TO_INSTALL ${CMAKE_CURRENT_BINARY_DIR}/MEDCouplingRemapper.py)
-if(WIN32)
+IF(WIN32 OR APPLE)
   set(PYFILES_TO_INSTALL ${PYFILES_TO_INSTALL}
                          ${CMAKE_CURRENT_BINARY_DIR}/MEDCouplingCompat.py)
 else()
