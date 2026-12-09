@@ -190,16 +190,16 @@
           {
             if(nbOfTuples)
               {
-                if(PyInt_Check(nbOfTuples))
+                if(PyLong_Check(nbOfTuples))
                   {
-                    mcIdType nbOfTuples1=ToIdType(PyInt_AS_LONG(nbOfTuples));
+                    mcIdType nbOfTuples1=ToIdType(PyLong_AsLong(nbOfTuples));
                     if(nbOfTuples1<0)
                       throw INTERP_KERNEL::Exception("ARRAY::New : should be a positive set of allocated memory !");
                     if(nbOfComp)
                       {
-                        if(PyInt_Check(nbOfComp))
+                        if(PyLong_Check(nbOfComp))
                           {//ARRAY.New([1,3,4,5],2,2)
-                            mcIdType nbOfCompo=ToIdType(PyInt_AS_LONG(nbOfComp));
+                            mcIdType nbOfCompo=ToIdType(PyLong_AsLong(nbOfComp));
                             if(nbOfCompo<0)
                               throw INTERP_KERNEL::Exception("ARRAY::New : should be a positive number of components !");
                             MCAuto<ARRAY> ret=ARRAY::New();
@@ -231,18 +231,18 @@
                 return ret.retn();
               }
           }
-        else if(PyInt_Check(elt0))
+        else if(PyLong_Check(elt0))
           {
-            INT nbOfTuples1=(INT)PyInt_AS_LONG(elt0);
+            INT nbOfTuples1=(INT)PyLong_AsLong(elt0);
             if(nbOfTuples1<0)
               throw INTERP_KERNEL::Exception("ARRAY::New : should be a positive set of allocated memory !");
             if(nbOfTuples)
               {
                 if(!nbOfComp)
                   {
-                    if(PyInt_Check(nbOfTuples))
+                    if(PyLong_Check(nbOfTuples))
                       {//ARRAY.New(5,2)
-                        INT nbOfCompo=(INT)PyInt_AS_LONG(nbOfTuples);
+                        INT nbOfCompo=(INT)PyLong_AsLong(nbOfTuples);
                         if(nbOfCompo<0)
                           throw INTERP_KERNEL::Exception("ARRAY::New : should be a positive number of components !");
                         MCAuto<ARRAY> ret=ARRAY::New();
@@ -357,7 +357,7 @@
         std::vector< std::pair<mcIdType,mcIdType> > slcs(self->splitInBalancedSlices(nbOfSlices));
         PyObject *ret=PyList_New(slcs.size());
         for(std::size_t i=0;i<slcs.size();i++)
-          PyList_SetItem(ret,i,PySlice_New(PyInt_FromLong(slcs[i].first),PyInt_FromLong(slcs[i].second),PyInt_FromLong(1)));
+          PyList_SetItem(ret,i,PySlice_New(PyLong_FromLong(slcs[i].first),PyLong_FromLong(slcs[i].second),PyLong_FromLong(1)));
         return ret;
       }
 
@@ -377,8 +377,8 @@
         INT a,b;
         self->getMinMaxValues(a,b);
         PyObject *ret=PyTuple_New(2);
-        PyTuple_SetItem(ret,0,PyInt_FromLong(a));
-        PyTuple_SetItem(ret,1,PyInt_FromLong(b));
+        PyTuple_SetItem(ret,0,PyLong_FromLong(a));
+        PyTuple_SetItem(ret,1,PyLong_FromLong(b));
         return ret;
       }
 
@@ -393,7 +393,7 @@
         DataArrayIdType *ret0=MEDCoupling::ARRAY::ConvertIndexArrayToO2N(nbOfOldTuples,arrPtr,arrIPtr,arrIPtr+szArrI,newNbOfTuples);
         PyObject *ret=PyTuple_New(2);
         PyTuple_SetItem(ret,0,SWIG_NewPointerObj((void*)ret0,SWIGTITraits<mcIdType>::TI,SWIG_POINTER_OWN | 0));
-        PyTuple_SetItem(ret,1,PyInt_FromLong(newNbOfTuples));
+        PyTuple_SetItem(ret,1,PyLong_FromLong(newNbOfTuples));
         return ret;
       }
 
@@ -416,16 +416,16 @@
           {
             if(nbOfTuples && nbOfTuples != Py_None)
               {
-                if(PyInt_Check(nbOfTuples))
+                if(PyLong_Check(nbOfTuples))
                   {
-                    mcIdType nbOfTuples1=ToIdType(PyInt_AS_LONG(nbOfTuples));
+                    mcIdType nbOfTuples1=ToIdType(PyLong_AsLong(nbOfTuples));
                     if(nbOfTuples1<0)
                       throw INTERP_KERNEL::Exception("ARRAY::setValue : should be a positive set of allocated memory !");
                     if(nbOfComp && nbOfComp != Py_None)
                       {
-                        if(PyInt_Check(nbOfComp))
+                        if(PyLong_Check(nbOfComp))
                           {//ARRAY.setValues([1,3,4,5],2,2)
-                            mcIdType nbOfCompo=ToIdType(PyInt_AS_LONG(nbOfComp));
+                            mcIdType nbOfCompo=ToIdType(PyLong_AsLong(nbOfComp));
                             if(nbOfCompo<0)
                               throw INTERP_KERNEL::Exception("ARRAY::setValue : should be a positive number of components !");
                             std::vector<INT> tmp=fillArrayWithPyListInt2<INT>(li,nbOfTuples1,nbOfCompo);
@@ -469,7 +469,7 @@
         PyObject *ret0Py=ret0?Py_True:Py_False;
         Py_XINCREF(ret0Py);
         PyTuple_SetItem(ret,0,ret0Py);
-        PyTuple_SetItem(ret,1,PyString_FromString(ret1.c_str()));
+        PyTuple_SetItem(ret,1,PyUnicode_FromString(ret1.c_str()));
         return ret;
       }
 
@@ -745,8 +745,8 @@
         mcIdType tmp;
         INT r1=self->getMaxValue(tmp);
         PyObject *ret=PyTuple_New(2);
-        PyTuple_SetItem(ret,0,PyInt_FromLong(r1));
-        PyTuple_SetItem(ret,1,PyInt_FromLong(tmp));
+        PyTuple_SetItem(ret,0,PyLong_FromLong(r1));
+        PyTuple_SetItem(ret,1,PyLong_FromLong(tmp));
         return ret;
       }
 
@@ -755,8 +755,8 @@
       	std::size_t tmp;
         INT r1=self->getMaxAbsValue(tmp);
         PyObject *ret=PyTuple_New(2);
-        PyTuple_SetItem(ret,0,PyInt_FromLong(r1));
-        PyTuple_SetItem(ret,1,PyInt_FromLong(tmp));
+        PyTuple_SetItem(ret,0,PyLong_FromLong(r1));
+        PyTuple_SetItem(ret,1,PyLong_FromLong(tmp));
         return ret;
       }
 
@@ -765,8 +765,8 @@
         mcIdType tmp;
         INT r1=self->getMinValue(tmp);
         PyObject *ret=PyTuple_New(2);
-        PyTuple_SetItem(ret,0,PyInt_FromLong(r1));
-        PyTuple_SetItem(ret,1,PyInt_FromLong(tmp));
+        PyTuple_SetItem(ret,0,PyLong_FromLong(r1));
+        PyTuple_SetItem(ret,1,PyLong_FromLong(tmp));
         return ret;
       }
 
@@ -777,9 +777,9 @@
           {
           case 1:
             {
-              if(PyInt_Check(obj))
+              if(PyLong_Check(obj))
                 {
-                  INT val=(INT)PyInt_AS_LONG(obj);
+                  INT val=(INT)PyLong_AsLong(obj);
                   return self->findIdFirstEqual(val);
                 }
               else
@@ -803,9 +803,9 @@
             return false;
           case 1:
             {
-              if(PyInt_Check(obj))
+              if(PyLong_Check(obj))
                 {
-                  INT val=(INT)PyInt_AS_LONG(obj);
+                  INT val=(INT)PyLong_AsLong(obj);
                   return self->presenceOfValue(val);
                 }
               else
@@ -841,7 +841,7 @@
           case 1:
             {
               if(nbOfComponents==1)
-                return PyInt_FromLong(self->getIJSafe(it1,0));
+                return PyLong_FromLong(self->getIJSafe(it1,0));
               return SWIG_NewPointerObj(SWIG_as_voidptr(self->selectByTupleIdSafe(&it1,&it1+1)),SWIGTITraits<INT>::TI, SWIG_POINTER_OWN | 0 );
             }
           case 2:
@@ -851,7 +851,7 @@
           case 4:
             return SWIG_NewPointerObj(SWIG_as_voidptr(self->selectByTupleIdSafe(dt1->getConstPointer(),dt1->getConstPointer()+dt1->getNbOfElems())),SWIGTITraits<INT>::TI, SWIG_POINTER_OWN | 0 );
           case 5:
-            return PyInt_FromLong(self->getIJSafe(it1,ic1));
+            return PyLong_FromLong(self->getIJSafe(it1,ic1));
           case 6:
             {
               ret=self->selectByTupleIdSafe(&vt1[0],&vt1[0]+vt1.size());
@@ -2027,7 +2027,7 @@
         for(std::size_t i=0;i<sz;i++)
           {
             PyList_SetItem(pyRet0,i,SWIG_NewPointerObj(SWIG_as_voidptr(ret0[i]),SWIGTITraits<mcIdType>::TI, SWIG_POINTER_OWN | 0 ));
-            PyList_SetItem(pyRet1,i,PyInt_FromLong(ret1[i]));
+            PyList_SetItem(pyRet1,i,PyLong_FromLong(ret1[i]));
           }
         PyTuple_SetItem(pyRet,0,pyRet0);
         PyTuple_SetItem(pyRet,1,pyRet1);
@@ -2097,7 +2097,7 @@
         Py_XINCREF(ret0Py);
         PyTuple_SetItem(pyRet,0,ret0Py);
         if(ret)
-          ret1Py=PySlice_New(PyInt_FromLong(a),PyInt_FromLong(b),PyInt_FromLong(c));
+          ret1Py=PySlice_New(PyLong_FromLong(a),PyLong_FromLong(b),PyLong_FromLong(c));
         else
           {
             ret1Py=Py_None;
@@ -2404,7 +2404,7 @@
 
       PyObject *__len__()
       {
-        return PyInt_FromLong(self->getNumberOfCompo());
+        return PyLong_FromLong(self->getNumberOfCompo());
       }
 
       PyObject *__getitem__(PyObject *obj)
@@ -2430,11 +2430,11 @@
                   return 0;
                 }
               if(singleVal>=0)
-                return PyInt_FromLong(pt[singleVal]);
+                return PyLong_FromLong(pt[singleVal]);
               else
                 {
                   if(nbc+singleVal>0)
-                    return PyInt_FromLong(pt[nbc+singleVal]);
+                    return PyLong_FromLong(pt[nbc+singleVal]);
                   else
                     {
                       std::ostringstream oss;
@@ -2455,7 +2455,7 @@
                       oss << "Requesting for id #" << cid << " having only " << nbc << " components !";
                       throw INTERP_KERNEL::Exception(oss.str().c_str());
                     }
-                  PyTuple_SetItem(t,j,PyInt_FromLong(pt[cid]));
+                  PyTuple_SetItem(t,j,PyLong_FromLong(pt[cid]));
                 }
               return t;
             }
@@ -2464,7 +2464,7 @@
               mcIdType sz=DataArray::GetNumberOfItemGivenBES(slic.first,slic.second.first,slic.second.second,msg2);
               PyObject *t=PyTuple_New(sz);
               for(INT j=0;j<sz;j++)
-                PyTuple_SetItem(t,j,PyInt_FromLong(pt[slic.first+j*slic.second.second]));
+                PyTuple_SetItem(t,j,PyLong_FromLong(pt[slic.first+j*slic.second.second]));
               return t;
             }
           default:

@@ -154,6 +154,17 @@ Method \c getNumberFieldAtLevel returns, if it exists for a specified extended l
 family id of each cell or node. If it does not exist an exception will
 be thrown.
 
+Note about mesh levels : For methods taking a dimension as input argument,
+the \c meshDimRelToMaxExt parameter uses an extended relative level convention.
+The value \c 1 specifically refers to nodes, while \c 0, \c -1, \c -2, ...
+refer to cell levels and have exactly the same semantics as \c meshDimRelToMax
+described above. In particular, \c 0 refers to cells of maximum mesh dimension,
+\c -1 to cells one dimension below, and so on. For example :
+\code
+DataArrayInt * goupArr = myMedMesh->getGroupArr(1, "GroupName"); # retrieves the node ids array belonging to group "GroupName"
+MEDCouplingUMesh * subMesh = myMedMesh->getFamily(0, "FamilyName"); # retrieves the sub-mesh corresponding to "FamilyName" at maximum dimension
+\endcode
+
 An important point is that families and groups are \b not sorted in
 MED file. No sort is stored in MED file explicitly for Groups and
 Families. Advanced %MEDLoader API, uses the same order than underlying

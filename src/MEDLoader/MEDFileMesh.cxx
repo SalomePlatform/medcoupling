@@ -296,6 +296,19 @@ MEDFileMesh::clearNonDiscrAttributes() const
 bool
 MEDFileMesh::changeNames(const std::vector<std::pair<std::string, std::string>> &modifTab)
 {
+    for (int i = 0; i < getNumberOfJoints(); i++)
+    {
+        MEDFileJoint *joint(getJoints()->getJointAtPos(i));
+        for (std::vector<std::pair<std::string, std::string>>::const_iterator it = modifTab.begin();
+             it != modifTab.end();
+             it++)
+        {
+            if ((*it).first == joint->getLocalMeshName())
+                joint->setLocalMeshName((*it).second);
+            if ((*it).first == joint->getRemoteMeshName())
+                joint->setRemoteMeshName((*it).second);
+        }
+    }
     for (std::vector<std::pair<std::string, std::string>>::const_iterator it = modifTab.begin(); it != modifTab.end();
          it++)
     {
@@ -962,10 +975,9 @@ MEDFileMesh::rearrangeFamilies()
         }
         if (!fams)
             continue;
-        std::vector<bool> v(fams->getNumberOfTuples(), false);
-        for (std::set<mcIdType>::const_iterator pt = idsRefed.begin(); pt != idsRefed.end(); pt++)
-            fams->switchOnTupleEqualTo(*pt, v);
-        MCAuto<DataArrayIdType> unfetchedIds(DataArrayIdType::BuildListOfSwitchedOff(v));
+        // one pass on the entities (instead of one pass per family)
+        std::vector<mcIdType> refed(idsRefed.begin(), idsRefed.end());
+        MCAuto<DataArrayIdType> unfetchedIds(fams->findIdsNotEqualList(refed.data(), refed.data() + refed.size()));
         if (!unfetchedIds->empty())
         {
             MCAuto<DataArrayIdType> newFams(fams->deepCopy());
@@ -4574,6 +4586,24 @@ MEDFileUMesh::getPartDefAtLevel(int meshDimRelToMaxExt, INTERP_KERNEL::Normalize
         return _part_coords;
     const MEDFileUMeshSplitL1 *l1(getMeshAtLevSafe(meshDimRelToMaxExt));
     return l1->getPartDef(gt);
+}
+
+/*!
+ * This method sets the part of nodes of \a this in the file. It allows to read a part of the fields on nodes with
+ * MEDFileFields::LoadPartOf using a mesh read with MEDFileUMesh::LoadConnectivityOnlyPartOf.
+ *
+ * \param [in] pd - the part definition of nodes (or null). The reference is incremented.
+ * \sa MEDFileUMesh::LoadPartCoords
+ */
+void
+MEDFileUMesh::setPartDefOfCoords(PartDefinition *pd)
+{
+    if (pd && _coords.isNotNull() && pd->getNumberOfElems() != _coords->getNumberOfTuples())
+        THROW_IK_EXCEPTION(
+            "MEDFileUMesh::setPartDefOfCoords : number of elements of part definition ("
+            << pd->getNumberOfElems() << ") must be equal to number of nodes (" << _coords->getNumberOfTuples() << ") !"
+        );
+    _part_coords.takeRef(pd);
 }
 
 mcIdType

@@ -61,8 +61,8 @@ mesh, the numbering convention detailed in \ref MEDCoupling::MEDCouplingStructur
 
 \subsection faq-python MEDCoupling scripts in Python
 \subsubsection f-hellow "Can you show me a simple example to get me started"
-TODO
 
+Take a look at \ref py_writefile_withmcumesh_andfile_basic
 
 \subsubsection f-pyimport "When trying to execute my Python script I have 'ImportError: No module named MEDCoupling'"
 Check that the environment variables PYTHONPATH and LD_LIBRARY_PATH (PATH under Windows) are correctly set.

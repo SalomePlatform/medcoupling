@@ -843,10 +843,6 @@ MEDFileFieldPerMeshPerTypePerDisc::goReadZeValuesInFile(
     }
     else
     {
-        if (!_profile.empty())
-            throw INTERP_KERNEL::Exception(
-                "MEDFileFieldPerMeshPerTypePerDisc::goReadZeValuesInFile : not implemented !"
-            );
         INTERP_KERNEL::AutoPtr<char> pflname(MEDLoaderBase::buildEmptyString(MED_NAME_SIZE)),
             locname(MEDLoaderBase::buildEmptyString(MED_NAME_SIZE));
         med_int profilesize, nbi;
@@ -876,7 +872,7 @@ MEDFileFieldPerMeshPerTypePerDisc::goReadZeValuesInFile(
                 MED_ALL_CONSTITUENT,
                 MED_FULL_INTERLACE,
                 MED_COMPACT_STMODE,
-                MED_NO_PROFILE,
+                _profile.c_str(),
                 pd
             );
             MEDFILESAFECALLERRD0(
@@ -970,11 +966,17 @@ MEDFileFieldPerMeshPerTypePerDisc::loadOnlyStructureOfDataRecursively(
     else
     {
         if (!_profile.empty())
-            throw INTERP_KERNEL::Exception(
-                "MEDFileFieldPerMeshPerTypePerDisc::loadOnlyStructureOfDataRecursively : profiles are not managed yet "
-                "with part of def !"
-            );
-        _nval = pd->getNumberOfElems();
+        {  // with a profile, the part of def becomes the positions in the profile of the entities of the part
+            MCAuto<DataArrayMedInt> miPfl(DataArrayMedInt::New());
+            miPfl->alloc(MEDprofileSizeByName(fid, _profile.c_str()), 1);
+            MEDFILESAFECALLERRD0(MEDprofileRd, (fid, _profile.c_str(), miPfl->getPointer()));
+            MCAuto<DataArrayIdType> pfl(FromMedIntArray<mcIdType>(miPfl));
+            pfl->applyLin(1, -1);
+            MCAuto<DataArrayIdType> pos(FindPartOfProfile(pfl, pd));
+            MCAuto<PartDefinition> pdPos(PartDefinition::New(pos));
+            _pd = pdPos->tryToSimplify();
+        }
+        _nval = _pd->getNumberOfElems();
     }
     _start = start;
     _end = start + _nval * nbi;
@@ -1416,6 +1418,42 @@ MEDFileFieldPerMeshPerTypePerDisc::fillTupleIds(mcIdType *ptToFill) const
 {
     for (mcIdType i = _start; i < _end; i++) *ptToFill++ = i;
     return _end - _start;
+}
+
+/*!
+ * Returns the positions in the profile \a pfl of the entities of the part \a pd. If \a idsInPart is not null, it is set
+ * to the ids of these entities in the part.
+ */
+DataArrayIdType *
+MEDFileFieldPerMeshPerTypePerDisc::FindPartOfProfile(
+    const DataArrayIdType *pfl, const PartDefinition *pd, MCAuto<DataArrayIdType> *idsInPart
+)
+{
+    MCAuto<DataArrayIdType> pos;
+    const SlicePartDefinition *spd(dynamic_cast<const SlicePartDefinition *>(pd));
+    mcIdType start(0), stop(0), step(0);
+    if (spd)
+        spd->getSlice(start, stop, step);
+    if (spd && step == 1)
+    {
+        pos = pfl->findIdsInRange(start, stop);
+        if (idsInPart)
+        {
+            *idsInPart = pfl->selectByTupleIdSafe(pos->begin(), pos->end());
+            (*idsInPart)->applyLin(1, -start);
+        }
+    }
+    else
+    {
+        MCAuto<DataArrayIdType> ids(pd->toDAI());
+        pos = pfl->findIdsEqualList(ids->begin(), ids->end());
+        if (idsInPart)
+        {
+            MCAuto<DataArrayIdType> sel(pfl->selectByTupleIdSafe(pos->begin(), pos->end()));
+            *idsInPart = ids->findIdForEach(sel->begin(), sel->end());
+        }
+    }
+    return pos.retn();
 }
 
 int

@@ -1147,6 +1147,166 @@ class MEDLoaderAggregatorTest(unittest.TestCase):
         self.assertTrue( parts[1].getNodalConnectivity().isEqual( DataArrayInt( [30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249] ) ) )
         # fmt: on
 
+    @WriteInTmpDir
+    def testAggregation11(self):
+        """
+        Aggregation of fields on nodes of cells (ON_GAUSS_NE) with and without profile
+        """
+
+        # fmt: off
+        def quads( nb, dx, dy ):
+            m = MEDCouplingCMesh() ; m.setCoords( DataArrayDouble( [dx + i for i in range(nb + 1)] ), DataArrayDouble( [dy, dy + 1.] ) )
+            m = m.buildUnstructured() ; m.setName( "mesh" )
+            return m
+
+        for ipart, (nb, pfl) in enumerate( [ (3, None), (4, [1, 3]) ] ):
+            mesh = quads( nb, 10. * ipart, 0. )
+            mm = MEDFileUMesh() ; mm[0] = mesh
+            f = MEDCouplingFieldDouble( ON_GAUSS_NE ) ; f.setName( "Field" )
+            cells = list( range(nb) ) if pfl is None else pfl
+            f.setMesh( mesh[cells] )
+            arr = DataArrayDouble( 4 * len(cells) ) ; arr.iota( 100. * ipart )
+            f.setArray( arr )
+            f1ts = MEDFileField1TS()
+            if pfl is None:
+                f1ts.setFieldNoProfileSBT( f )
+            else:
+                pflArr = DataArrayInt( pfl ) ; pflArr.setName( "pfl" )
+                f1ts.setFieldProfile( f, mm, 0, pflArr )
+            mm.write( f"field{ipart}.med", 2 )
+            f1ts.write( f"field{ipart}.med", 0 )
+        AggregateMEDFilesNoFusion( "field*.med", "merge.med", logLev = logging.WARNING )
+        f1ts = MEDFileField1TS( "merge.med" )
+        mm = MEDFileMesh.New( "merge.med" )
+        self.assertEqual( mm.getNumberOfCellsAtLevel(0), 7 )
+        arr, pfl = f1ts.getFieldWithProfile( ON_GAUSS_NE, 0, mm )
+        self.assertTrue( pfl.isEqualWithoutConsideringStr( DataArrayInt( [0, 1, 2, 4, 6] ) ) )
+        self.assertTrue( arr.isEqualWithoutConsideringStr( DataArrayDouble( list( range(12) ) + [100. + i for i in range(8)] ), 1e-12 ) )
+        # fmt: on
+
+    @WriteInTmpDir
+    def testFuseFieldOnGaussPtWithProfile(self):
+        """
+        Fusion of duplicated cells of a field on Gauss points with a profile : several values
+        by cell must be kept for the cells still existing after fusion.
+        """
+
+        # fmt: off
+        def quads( dx ):
+            m = MEDCouplingCMesh() ; m.setCoords( DataArrayDouble( [dx, dx + 1., dx + 2.] ), DataArrayDouble( [0., 1.] ) )
+            m = m.buildUnstructured() ; m.setName( "mesh" )
+            return m
+
+        refCoo = [-1., -1., 1., -1., 1., 1., -1., 1.]
+        gaussCoo = [-0.5, -0.5, 0.5, -0.5, 0.5, 0.5, -0.5, 0.5]
+        weights = [1., 1., 1., 1.]
+        # part 0 : cells [0, 1] ; part 1 : cells [1, 2] (cell #0 of part 1 == cell #1 of part 0,
+        # with the same values) ; field defined on cell #1 of part 0 and on both cells of part 1
+        for ipart, (dx, cells, values) in enumerate( [ (0., [1], [0., 1., 2., 3.]),
+                                                       (1., [0, 1], [0., 1., 2., 3., 100., 101., 102., 103.]) ] ):
+            mesh = quads( dx )
+            mm = MEDFileUMesh() ; mm[0] = mesh
+            f = MEDCouplingFieldDouble( ON_GAUSS_PT ) ; f.setName( "Field" )
+            f.setMesh( mesh[cells] )
+            f.setGaussLocalizationOnType( NORM_QUAD4, refCoo, gaussCoo, weights )
+            f.setArray( DataArrayDouble( values ) )
+            f1ts = MEDFileField1TS()
+            pflArr = DataArrayInt( cells ) ; pflArr.setName( f"pfl{ipart}" )
+            f1ts.setFieldProfile( f, mm, 0, pflArr )
+            mm.write( f"field{ipart}.med", 2 )
+            f1ts.write( f"field{ipart}.med", 0 )
+        AggregateMEDFilesNoFusion( "field*.med", "agg.med", logLev = logging.WARNING )
+        FuseCellsAndNodesInMEDFile( "agg.med", "fused.med", logLev = logging.WARNING )
+        mm = MEDFileMesh.New( "fused.med" )
+        self.assertEqual( mm.getNumberOfCellsAtLevel(0), 3 )
+        f1ts = MEDFileField1TS( "fused.med" )
+        f = f1ts.field( mm )
+        self.assertEqual( f.getNumberOfTuples(), 8 )
+        bary = f.getMesh().computeCellCenterOfMass()
+        self.assertTrue( bary.isEqual( DataArrayDouble( [(1.5, 0.5), (2.5, 0.5)] ), 1e-12 ) )
+        self.assertTrue( f.getArray().isEqual( DataArrayDouble( [0., 1., 2., 3., 100., 101., 102., 103.] ), 1e-12 ) )
+        # fmt: on
+
+    @WriteInTmpDir
+    def testAggregationFusingJointNodes(self):
+        """
+        Aggregation of the parts of a partitioned mesh then fusion of the nodes linked by the joints
+        (GetNodesFusionInfoFromJointsOf) : the coincident nodes of a meshed crack are kept.
+
+        Part 0 : cells A = [0,1]x[0,1] and B = [1,2]x[0,1].
+        Part 1 : cell C = [2,3]x[0,1] (joint with B on x = 2) and cell D = [0,1]x[1,2] (crack
+        with A on y = 1 : coincident nodes, no joint).
+        """
+
+        # fmt: off
+        def part( coords, conn, groups, nodeGroups, joint ):
+            mesh = MEDCouplingUMesh( "mesh", 2 ) ; mesh.setCoords( DataArrayDouble( coords, len(coords) // 2, 2 ) )
+            mesh.allocateCells()
+            for cell in conn:
+                mesh.insertNextCell( NORM_QUAD4, cell )
+            mm = MEDFileUMesh() ; mm[0] = mesh
+            arrays = []
+            for name, ids in groups:
+                arr = DataArrayInt( ids ) ; arr.setName( name ) ; arrays.append( arr )
+            mm.setGroupsAtLevel( 0, arrays )
+            arr = DataArrayInt( nodeGroups ) ; arr.setName( "interface" ) ; mm.setGroupsAtLevel( 1, [arr] )
+            corr = MEDFileJointCorrespondence( DataArrayInt( joint[1] ) )
+            step = MEDFileJointOneStep() ; step.pushCorrespondence( corr )
+            jnt = MEDFileJoint() ; jnt.pushStep( step ) ; jnt.setJointName( joint[0] )
+            jnt.setLocalMeshName( "mesh" ) ; jnt.setRemoteMeshName( "mesh" ) ; jnt.setDomainNumber( 1 )
+            joints = MEDFileJoints() ; joints.pushJoint( jnt ) ; mm.setJoints( joints )
+            return mesh, mm
+
+        mesh0, mm0 = part( [0,0, 1,0, 2,0, 0,1, 1,1, 2,1], [[0,1,4,3], [1,2,5,4]],
+                           [("left", [0])], [2, 5], ("0 1", [3,1, 6,3]) )
+        mesh1, mm1 = part( [2,0, 3,0, 2,1, 3,1, 0,1, 1,1, 0,2, 1,2], [[0,1,3,2], [4,5,7,6]],
+                           [("left", [1]), ("right", [0])], [0, 2], ("1 0", [1,3, 3,6]) )
+        for ipart, (mesh, mm) in enumerate( [(mesh0, mm0), (mesh1, mm1)] ):
+            mm.write( f"part{ipart}.med", 2 )
+            # field on nodes : x + 10 y, equal on the fused nodes
+            f = MEDCouplingFieldDouble( ON_NODES ) ; f.setName( "Nodes" ) ; f.setMesh( mesh )
+            f.setArray( mesh.getCoords()[:, 0] + 10. * mesh.getCoords()[:, 1] )
+            f1ts = MEDFileField1TS() ; f1ts.setFieldNoProfileSBT( f ) ; f1ts.write( f"part{ipart}.med", 0 )
+            # field on cells : with a profile on part 1 (cell C only)
+            cells = [0, 1] if ipart == 0 else [0]
+            f = MEDCouplingFieldDouble( ON_CELLS ) ; f.setName( "Cells" ) ; f.setMesh( mesh[cells] )
+            f.setArray( DataArrayDouble( [10. * ipart + i for i in cells] ) )
+            f1ts = MEDFileField1TS()
+            pfl = DataArrayInt( cells ) ; pfl.setName( f"pfl{ipart}" )
+            f1ts.setFieldProfile( f, mm, 0, pfl ) ; f1ts.write( f"part{ipart}.med", 0 )
+            # field on nodes of cells
+            f = MEDCouplingFieldDouble( ON_GAUSS_NE ) ; f.setName( "GaussNE" ) ; f.setMesh( mesh )
+            arr = DataArrayDouble( 8 ) ; arr.iota( 100. * ipart ) ; f.setArray( arr )
+            f1ts = MEDFileField1TS() ; f1ts.setFieldNoProfileSBT( f ) ; f1ts.write( f"part{ipart}.med", 0 )
+
+        AggregateMEDFilesNoFusion( "part*.med", "agg.med", logLev = logging.WARNING )
+        FuseCellsAndNodesInMEDFile( "agg.med", "merge.med", logLev = logging.WARNING, infoWrapNodes = GetNodesFusionInfoFromJointsOf( "part*.med" ) )
+        mm = MEDFileMesh.New( "merge.med" )
+        # 6 + 8 nodes, 2 fused by the joint, the 2 nodes of the crack are kept
+        self.assertEqual( mm.getNumberOfNodes(), 12 )
+        self.assertEqual( mm.getNumberOfCellsAtLevel(0), 4 )
+        coords = mm.getCoords()
+        # the 2 nodes of the crack, (0,1) and (1,1), are each present twice
+        self.assertEqual( len( coords.findCommonTuples( 1e-12 )[1] ) - 1, 2 )
+        self.assertEqual( mm.getGroupArr( 0, "left" ).getNumberOfTuples(), 2 )
+        self.assertEqual( mm.getGroupArr( 0, "right" ).getNumberOfTuples(), 1 )
+        self.assertEqual( mm.getGroupArr( 1, "interface" ).getNumberOfTuples(), 2 )
+        # field on nodes : no profile, values consistent with the coordinates
+        f1ts = MEDFileField1TS( "merge.med", "Nodes" )
+        arr, pfl = f1ts.getFieldWithProfile( ON_NODES, 0, mm )
+        self.assertTrue( pfl is None or pfl.getNumberOfTuples() == 12 )
+        self.assertTrue( arr.isEqualWithoutConsideringStr( coords[:, 0] + 10. * coords[:, 1], 1e-12 ) )
+        # field on cells : profile on the 3 valued cells (A, B, C)
+        f1ts = MEDFileField1TS( "merge.med", "Cells" )
+        arr, pfl = f1ts.getFieldWithProfile( ON_CELLS, 0, mm )
+        self.assertEqual( pfl.getNumberOfTuples(), 3 )
+        self.assertEqual( sorted( arr.getValues() ), [0., 1., 10.] )
+        # field on nodes of cells : 4 values for each of the 4 cells
+        f1ts = MEDFileField1TS( "merge.med", "GaussNE" )
+        arr, _ = f1ts.getFieldWithProfile( ON_GAUSS_NE, 0, mm )
+        self.assertEqual( sorted( arr.getValues() ), [float(i) for i in range(8)] + [100. + i for i in range(8)] )
+        # fmt: on
+
     def testUMeshReduceToCells0(self):
         """
         [EDF35942] : management in MEDFileUMesh.reduceToCells of duplication of cells lying on selected

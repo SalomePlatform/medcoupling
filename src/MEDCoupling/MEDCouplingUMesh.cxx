@@ -2148,6 +2148,32 @@ MEDCouplingUMesh::AreCellsEqualPolicy1(const mcIdType *conn, const mcIdType *con
 }
 
 /*!
+ * Returns true if the two connectivities of \a size nodes contain the same set of nodes
+ * (same result as comparing two std::set built from them, without allocating trees).
+ */
+static bool
+AreNodeSetsEqual(const mcIdType *conn1, const mcIdType *conn2, mcIdType size)
+{
+    constexpr mcIdType SMALL_SIZE = 32;
+    mcIdType small1[SMALL_SIZE], small2[SMALL_SIZE];
+    std::vector<mcIdType> large1, large2;
+    mcIdType *w1(small1), *w2(small2);
+    if (size > SMALL_SIZE)
+    {
+        large1.resize(size);
+        large2.resize(size);
+        w1 = large1.data();
+        w2 = large2.data();
+    }
+    std::copy(conn1, conn1 + size, w1);
+    std::copy(conn2, conn2 + size, w2);
+    std::sort(w1, w1 + size);
+    std::sort(w2, w2 + size);
+    mcIdType *e1(std::unique(w1, w1 + size)), *e2(std::unique(w2, w2 + size));
+    return std::distance(w1, e1) == std::distance(w2, e2) && std::equal(w1, e1, w2);
+}
+
+/*!
  * This method is the last step of the MEDCouplingPointSet::zipConnectivityTraducer with policy 2.
  */
 int
@@ -2156,11 +2182,11 @@ MEDCouplingUMesh::AreCellsEqualPolicy2(const mcIdType *conn, const mcIdType *con
     if (connI[cell1 + 1] - connI[cell1] == connI[cell2 + 1] - connI[cell2])
     {
         if (conn[connI[cell1]] == conn[connI[cell2]])
-        {
-            std::set<mcIdType> s1(conn + connI[cell1] + 1, conn + connI[cell1 + 1]);
-            std::set<mcIdType> s2(conn + connI[cell2] + 1, conn + connI[cell2 + 1]);
-            return s1 == s2 ? 1 : 0;
-        }
+            return AreNodeSetsEqual(
+                       conn + connI[cell1] + 1, conn + connI[cell2] + 1, connI[cell1 + 1] - connI[cell1] - 1
+                   )
+                       ? 1
+                       : 0;
     }
     return 0;
 }
@@ -2175,11 +2201,9 @@ MEDCouplingUMesh::AreCellsEqualPolicy2NoType(
 )
 {
     if (connI[cell1 + 1] - connI[cell1] == connI[cell2 + 1] - connI[cell2])
-    {
-        std::set<mcIdType> s1(conn + connI[cell1] + 1, conn + connI[cell1 + 1]);
-        std::set<mcIdType> s2(conn + connI[cell2] + 1, conn + connI[cell2 + 1]);
-        return s1 == s2 ? 1 : 0;
-    }
+        return AreNodeSetsEqual(conn + connI[cell1] + 1, conn + connI[cell2] + 1, connI[cell1 + 1] - connI[cell1] - 1)
+                   ? 1
+                   : 0;
     return 0;
 }
 
@@ -2345,6 +2369,8 @@ MEDCouplingUMesh::FindCommonCellsAlgPrivate(
     const mcIdType *revNodalPtr = revNodal->getConstPointer(), *revNodalIPtr = revNodalI->getConstPointer();
     const mcIdType *connPtr = nodal->getConstPointer(), *connIPtr = nodalI->getConstPointer();
     std::vector<bool> isFetched(nbOfCells, false);
+    // candidate cells, reused from one cell to the next (no allocation per cell)
+    std::vector<mcIdType> v, v2;
     if (startCellId == 0)
     {
         for (mcIdType i = startCellId; i < nbOfCells; i++)
@@ -2357,7 +2383,7 @@ MEDCouplingUMesh::FindCommonCellsAlgPrivate(
                     functor.endIterator(connPtr + connIPtr[i] + 1, connPtr + connIPtr[i + 1]),
                     std::bind(std::not_equal_to<mcIdType>(), std::placeholders::_1, -1)
                 );
-                std::vector<mcIdType> v, v2;
+                v2.clear();
                 if (connOfNode != functor.endIterator(connPtr + connIPtr[i] + 1, connPtr + connIPtr[i + 1]))
                 {
                     // use rev nodal to find candidates
@@ -2374,7 +2400,8 @@ MEDCouplingUMesh::FindCommonCellsAlgPrivate(
                      connOfNode++)
                     if (*connOfNode >= 0)
                     {
-                        v = v2;
+                        std::swap(v, v2);
+                        v2.resize(v.size());
                         const mcIdType *locRevNodal = std::find(
                             revNodalPtr + revNodalIPtr[*connOfNode], revNodalPtr + revNodalIPtr[*connOfNode + 1], i
                         );
@@ -2408,7 +2435,7 @@ MEDCouplingUMesh::FindCommonCellsAlgPrivate(
                     std::bind(std::not_equal_to<mcIdType>(), std::placeholders::_1, -1)
                 );
                 // v2 contains the result of successive intersections using rev nodal on on each node of cell #i
-                std::vector<mcIdType> v, v2;
+                v2.clear();
                 if (connOfNode != functor.endIterator(connPtr + connIPtr[i] + 1, connPtr + connIPtr[i + 1]))
                 {
                     v2.insert(
@@ -2421,7 +2448,8 @@ MEDCouplingUMesh::FindCommonCellsAlgPrivate(
                      connOfNode++)
                     if (*connOfNode >= 0)
                     {
-                        v = v2;
+                        std::swap(v, v2);
+                        v2.resize(v.size());
                         std::vector<mcIdType>::iterator it = std::set_intersection(
                             v.begin(),
                             v.end(),

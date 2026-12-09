@@ -35,9 +35,9 @@ from MEDLoaderDataForTest import (
     GeneratePyfile18,
     GeneratePyfile19,
 )
-from distutils.version import LooseVersion
 
 import sys
+
 
 if sys.version_info.major < 3:
     import cPickle as pickle
@@ -16168,6 +16168,36 @@ class MEDLoaderTest3(unittest.TestCase):
         pass
 
     @WriteInTmpDir
+    def testMEDFileJointChangeMeshNames(self):
+        fileNameWr = "Pyfile93_1.med"
+        mm = MEDFileUMesh()
+        mm.setCoords(DataArrayDouble([(0, 0, 0), (1, 0, 0), (2, 0, 0)]))
+        mm.setName("maa1")
+        step = MEDFileJointOneStep()
+        step.pushCorrespondence(MEDFileJointCorrespondence(DataArrayInt([1, 2])))
+        joint = MEDFileJoint()
+        joint.pushStep(step)
+        joint.setLocalMeshName("maa1")
+        joint.setRemoteMeshName("maa1")
+        joint.setJointName("joint_1")
+        joint.setDomainNumber(1)
+        joints = MEDFileJoints()
+        joints.pushJoint(joint)
+        mm.setJoints(joints)
+        meshes = MEDFileMeshes()
+        meshes.pushMesh(mm)
+        data = MEDFileData()
+        data.setMeshes(meshes)
+        data.changeMeshNames([("maa1", "maa2")])
+        data.write(fileNameWr, 2)
+        #
+        mm = MEDFileMesh.New(fileNameWr)
+        self.assertEqual(mm.getName(), "maa2")
+        self.assertEqual(mm.getJoints()[0].getLocalMeshName(), "maa2")
+        self.assertEqual(mm.getJoints()[0].getRemoteMeshName(), "maa2")
+        pass
+
+    @WriteInTmpDir
     def testMEDFileJoint1(self):
         node_correspond = MEDFileJointCorrespondence(
             DataArrayInt([1, 2, 3, 4, 5, 6, 7, 8])
@@ -18533,7 +18563,7 @@ class MEDLoaderTest3(unittest.TestCase):
         pass
 
     @unittest.skipUnless(
-        LooseVersion(MEDFileVersionStr()) >= LooseVersion("3.2.1"),
+        MEDFileVersion() >= (3, 2, 1),
         "This test requires at least MEDFile version 3.2.1",
     )
     @WriteInTmpDir
@@ -18549,7 +18579,7 @@ class MEDLoaderTest3(unittest.TestCase):
         mm.setFamilyId("FAMILLE_ZERO", 0)
         #
         mm.write33(fname, 2)
-        assert LooseVersion(MEDFileVersionOfFileStr(fname)).version[:2] == [
+        assert [int(elt) for elt in MEDFileVersionOfFileStr(fname).split(".")][:2] == [
             3,
             3,
         ]  # checks that just written MED file has a version == 3.0.x
@@ -18558,7 +18588,7 @@ class MEDLoaderTest3(unittest.TestCase):
         #
         mm.write(fname2, 2)
         assert (
-            LooseVersion(MEDFileVersionOfFileStr(fname2)).version[:2]
+            [int(elt) for elt in MEDFileVersionOfFileStr(fname2).split(".")][:2]
             == list(MEDFileVersion()[:2])
         )  # checks that MED file version of written mesh is thoose of the current MED file lib
         pass
@@ -20210,6 +20240,138 @@ class MEDLoaderTest3(unittest.TestCase):
         mm2 = mm.quadraticToLinear()
         self.assertTrue( mm2.getFamilyFieldAtLevel(1).isEqualWithoutConsideringStr( DataArrayInt([103,104,105]) ) )
         # fmt: on
+
+    @WriteInTmpDir
+    def testLoadPartOfNodesIndependentOfCells(self):
+        """
+        Read part of fields on nodes with a part of nodes independent of the part of cells (setPartDefOfCoords).
+        """
+        fileName = "Pyfile123.med"
+        arr = DataArrayDouble(6)
+        arr.iota()
+        m = MEDCouplingCMesh()
+        m.setCoords(arr, arr)
+        m = m.buildUnstructured()
+        m.setName("Mesh")
+        WriteUMesh(fileName, m, True)
+        f = MEDCouplingFieldDouble(ON_NODES, ONE_TIME)
+        f.setMesh(m)
+        f.setName("FieldNode")
+        arr = DataArrayDouble(36)
+        arr.iota()
+        f.setArray(arr)
+        WriteFieldUsingAlreadyWrittenMesh(fileName, f)
+        #
+        mm = MEDFileUMesh.LoadConnectivityOnlyPartOf(
+            fileName, "Mesh", [NORM_QUAD4], [10, 17, 1], -1, -1
+        )
+        self.assertTrue(mm.getPartDefAtLevel(1) is None)
+        mm.setPartDefOfCoords(PartDefinition.New(20, 30, 1))
+        self.assertEqual(mm.getPartDefAtLevel(1).getSlice(), slice(20, 30, 1))
+        ms = MEDFileMeshes()
+        ms.pushMesh(mm)
+        fs = MEDFileFields.LoadPartOf(fileName, False, ms)
+        fs[0][0].loadArrays()
+        self.assertTrue(
+            fs[0][0]
+            .getUndergroundDataArray()
+            .isEqual(DataArrayDouble(list(range(20, 30))), 1e-12)
+        )
+        #
+        mm = MEDFileUMesh.LoadPartOf(
+            fileName, "Mesh", [NORM_QUAD4], [10, 17, 1], -1, -1
+        )
+        self.assertRaises(
+            InterpKernelException, mm.setPartDefOfCoords, PartDefinition.New(20, 30, 1)
+        )
+        pass
+
+    @WriteInTmpDir
+    def testLoadPartOfFieldsWithProfiles(self):
+        """
+        Read part of fields with profiles (sorted or not, on cells, on Gauss points and on nodes, several time steps) :
+        the profiles are converted into the numbering of the part.
+        """
+        fileName = "Pyfile124.med"
+        arr = DataArrayDouble(6)
+        arr.iota()
+        m = MEDCouplingCMesh()
+        m.setCoords(arr, arr)
+        m = m.buildUnstructured()
+        m.setName("Mesh")
+        mm = MEDFileUMesh()
+        mm[0] = m
+        mm.write(fileName, 2)
+        # (field name, type of field, time step, profile, number of values per entity)
+        for name, tof, it, ids, nbv in [
+            ("FieldCell", ON_CELLS, 1, list(range(5, 15)), 1),
+            ("FieldCell", ON_CELLS, 2, [16, 3, 12, 11], 1),
+            ("FieldGauss", ON_GAUSS_PT, 1, [16, 3, 12], 2),
+            ("FieldNode", ON_NODES, 1, [20, 3, 7, 4, 30], 1),
+        ]:
+            pfl = DataArrayInt(ids)
+            pfl.setName("Pfl%s%d" % (name, it))
+            f = MEDCouplingFieldDouble(tof, ONE_TIME)
+            f.setName(name)
+            f.setTime(float(it), it, it)
+            if tof == ON_NODES:
+                f.setMesh(m)
+            else:
+                f.setMesh(m[pfl])
+            if tof == ON_GAUSS_PT:
+                f.setGaussLocalizationOnType(
+                    NORM_QUAD4, [-1, -1, 1, -1, 1, 1, -1, 1], [-0.5, 0, 0.5, 0], [1, 1]
+                )
+            arr = DataArrayDouble(nbv * len(ids))
+            arr.iota(100 * it + len(name))
+            f.setArray(arr)
+            ff = MEDFileField1TS()
+            ff.setFieldProfile(f, mm, 1 if tof == ON_NODES else 0, pfl)
+            ff.write(fileName, 0)
+        #
+        mm = MEDFileUMesh.LoadConnectivityOnlyPartOf(
+            fileName, "Mesh", [NORM_QUAD4], [10, 17, 1], -1, -1
+        )
+        mm.setPartDefOfCoords(PartDefinition.New(4, 21, 1))
+        ms = MEDFileMeshes()
+        ms.pushMesh(mm)
+        fs = MEDFileFields.LoadPartOf(fileName, False, ms)
+        fs.loadArraysIfNecessary()
+        fs2 = MEDFileFields.LoadPartOf(fileName, True, ms)
+        # (field name, time step, expected values, expected profile in the part)
+        for name, it, vals, ids in [
+            ("FieldCell", 1, [114, 115, 116, 117, 118], [0, 1, 2, 3, 4]),
+            ("FieldCell", 2, [209, 211, 212], [6, 2, 1]),
+            ("FieldGauss", 1, [110, 111, 114, 115], [6, 2]),
+            ("FieldNode", 1, [109, 111, 112], [16, 3, 0]),
+        ]:
+            f1 = fs[name][it, it]
+            pflName = f1.getFieldSplitedByType()[0][1][0][2]
+            self.assertTrue(
+                f1.getUndergroundDataArray().isEqual(DataArrayDouble(vals), 1e-12)
+            )
+            self.assertTrue(
+                fs.getProfile(pflName).isEqualWithoutConsideringStr(DataArrayInt(ids))
+            )
+            self.assertTrue(
+                fs2[name][it, it]
+                .getUndergroundDataArray()
+                .isEqual(DataArrayDouble(vals), 1e-12)
+            )
+        # no entity of the profiles in the part
+        mm = MEDFileUMesh.LoadConnectivityOnlyPartOf(
+            fileName, "Mesh", [NORM_QUAD4], [20, 25, 1], -1, -1
+        )
+        mm.setPartDefOfCoords(PartDefinition.New(31, 36, 1))
+        ms = MEDFileMeshes()
+        ms.pushMesh(mm)
+        fs = MEDFileFields.LoadPartOf(fileName, False, ms)
+        fs.loadArraysIfNecessary()
+        for name in ["FieldCell", "FieldGauss", "FieldNode"]:
+            self.assertEqual(
+                fs[name][1, 1].getUndergroundDataArray().getNumberOfTuples(), 0
+            )
+        pass
 
     pass
 

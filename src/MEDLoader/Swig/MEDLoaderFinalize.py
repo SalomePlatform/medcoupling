@@ -521,11 +521,12 @@ def AggregateMEDFilesNoProfilesNoFusion(pat: str, fnameOut: str, logLev=logging.
     """
     import MEDLoader as ml
     import contextlib
-    from distutils.version import StrictVersion
 
     logger = getLogger(logLev)
     filesToMerge = SortedListOfFilesGivenPattern(pat)
-    inpVersion = StrictVersion(ml.MEDFileVersionOfFileStr(filesToMerge[0])).version
+    inpVersion = tuple(
+        int(elt) for elt in ml.MEDFileVersionOfFileStr(filesToMerge[0]).split(".")
+    )
     meshes = [ml.MEDFileMesh.New(elt) for elt in filesToMerge]
     mm = ml.MEDFileUMesh.Aggregate(meshes)
     mm.normalizeFamIdsMEDFile()
@@ -593,11 +594,12 @@ def FuseCellsAndNodesInMEDFile(
 
     See MEDFileUMesh.fuseNodesAndCells for doc of other params.
     """
-    from distutils.version import StrictVersion
     import MEDLoader as ml
     from MEDLoaderAggregator import FuseCellAndNodesField1TS
 
-    inpVersion = StrictVersion(ml.MEDFileVersionOfFileStr(fnameIn)).version
+    inpVersion = tuple(
+        int(elt) for elt in ml.MEDFileVersionOfFileStr(fnameIn).split(".")
+    )
     logger = getLogger(logLev)
     mm = ml.MEDFileMesh.New(fnameIn)
     mm.removeOrphanFamilies()

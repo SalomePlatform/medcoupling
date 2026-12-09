@@ -90,6 +90,17 @@ MEDFileFields::New(med_idt fid, bool loadAll)
     return new MEDFileFields(fid, loadAll, 0, 0);
 }
 
+/*!
+ * Loads the fields of a file on the parts of the meshes \a ms : for each mesh, only the cells and the nodes of the
+ * part of the mesh read (see MEDFileUMesh::getPartDefAtLevel) are loaded. The profiles of the fields are converted
+ * into the numbering of these parts.
+ *
+ * \param [in] fileName - the name of the file.
+ * \param [in] loadAll - if false, only the structure of the fields is read, the values are loaded on demand.
+ * \param [in] ms - the parts of the meshes of the fields (MEDFileUMesh::LoadPartOf for example).
+ * \return a new instance that the caller is responsible to deallocate.
+ * \sa MEDFileUMesh::LoadPartOf, MEDFileUMesh::LoadConnectivityOnlyPartOf, MEDFileUMesh::setPartDefOfCoords
+ */
 MEDFileFields *
 MEDFileFields::LoadPartOf(const std::string &fileName, bool loadAll, const MEDFileMeshes *ms)
 {
@@ -362,10 +373,74 @@ try : MEDFileFieldGlobsReal(fid)
         _fields[i]->readDescription(fid, *this);
     }
     loadAllGlobals(fid, entities);
+    if (ms)
+        loadPartOfProfiles(ms);
 }
 catch (INTERP_KERNEL::Exception &e)
 {
     throw e;
+}
+
+/*!
+ * The fields of \a this are read on the parts of the meshes \a ms (see MEDFileFields::LoadPartOf). This method converts
+ * their profiles into the numbering of these parts : a profile keeps the entities of the part, numbered in the part.
+ * The profiles keep their names.
+ *
+ * \throw If a profile is used on parts with different entities.
+ */
+void
+MEDFileFields::loadPartOfProfiles(const MEDFileMeshes *ms)
+{
+    std::map<std::string, std::pair<const PartDefinition *, MCAuto<DataArrayIdType>>> pfls;
+    for (const auto &field : _fields)
+    {
+        if (field.isNull())
+            continue;
+        for (int i = 0; i < field->getNumberOfTS(); i++)
+        {
+            const MEDFileAnyTypeField1TSWithoutSDA *ts(field->getTimeStepAtPos2(i));
+            const MEDFileUMesh *mm(dynamic_cast<const MEDFileUMesh *>(ms->getMeshWithName(ts->getMeshName())));
+            if (!mm)
+                continue;
+            std::vector<INTERP_KERNEL::NormalizedCellType> types;
+            std::vector<std::vector<TypeOfField>> typesF;
+            std::vector<std::vector<std::string>> pflNames, locs;
+            ts->getFieldSplitedByType(ts->getMeshName(), types, typesF, pflNames, locs);
+            for (std::size_t j = 0; j < types.size(); j++)
+            {
+                const PartDefinition *pd(
+                    types[j] == INTERP_KERNEL::NORM_ERROR
+                        ? mm->getPartDefAtLevel(1)
+                        : mm->getPartDefAtLevel(mm->getRelativeLevOnGeoType(types[j]), types[j])
+                );
+                if (!pd)
+                    continue;
+                for (const auto &pflName : pflNames[j])
+                {
+                    auto it(pfls.find(pflName));
+                    if (pflName.empty() || (it != pfls.end() && it->second.first == pd))
+                        continue;
+                    MCAuto<DataArrayIdType> loc;
+                    MCAuto<DataArrayIdType> pos(
+                        MEDFileFieldPerMeshPerTypePerDisc::FindPartOfProfile(getProfile(pflName), pd, &loc)
+                    );
+                    if (it == pfls.end())
+                        pfls[pflName] = std::make_pair(pd, loc);
+                    else if (!it->second.second->isEqual(*loc))
+                        THROW_IK_EXCEPTION(
+                            "MEDFileFields::loadPartOfProfiles : profile \""
+                            << pflName << "\" is used on parts with different entities !"
+                        );
+                }
+            }
+        }
+    }
+    for (const auto &it : pfls)
+    {
+        DataArrayIdType *pfl(getProfile(it.first));
+        pfl->deepCopyFrom(*it.second.second);
+        pfl->setName(it.first);
+    }
 }
 
 void

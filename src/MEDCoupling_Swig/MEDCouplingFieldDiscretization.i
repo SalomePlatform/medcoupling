@@ -84,7 +84,7 @@ namespace MEDCoupling
           PyTuple_SetItem(res,1,SWIG_NewPointerObj((void*)ret1,SWIGTITraits<mcIdType>::TI,SWIG_POINTER_OWN | 0));
         else
           {
-            PyObject *res1=PySlice_New(PyInt_FromLong(bb),PyInt_FromLong(ee),PyInt_FromLong(ss));
+            PyObject *res1=PySlice_New(PyLong_FromLong(bb),PyLong_FromLong(ee),PyLong_FromLong(ss));
             PyTuple_SetItem(res,1,res1);
           }
         return res;
@@ -327,7 +327,7 @@ namespace MEDCoupling
         for(std::size_t i=0;i<sz;i++)
           {
             PyList_SetItem(pyRet0,i,SWIG_NewPointerObj(SWIG_as_voidptr(ret0[i]),SWIGTITraits<mcIdType>::TI, SWIG_POINTER_OWN | 0 ));
-            PyList_SetItem(pyRet1,i,PyInt_FromLong(ret1[i]));
+            PyList_SetItem(pyRet1,i,PyLong_FromLong(ret1[i]));
           }
         PyTuple_SetItem(pyRet,0,pyRet0);
         PyTuple_SetItem(pyRet,1,pyRet1);
@@ -384,7 +384,7 @@ namespace MEDCoupling
         DataArrayDouble *ret0=self->computeVectorOfCoefficients(mesh,arr,ret1);
         PyObject *ret=PyTuple_New(2);
         PyTuple_SetItem(ret,0,SWIG_NewPointerObj(SWIG_as_voidptr(ret0),SWIGTYPE_p_MEDCoupling__DataArrayDouble, SWIG_POINTER_OWN | 0 ));
-        PyTuple_SetItem(ret,1,PyInt_FromLong(ret1));
+        PyTuple_SetItem(ret,1,PyLong_FromLong(ret1));
         return ret;
       }
 
@@ -394,8 +394,8 @@ namespace MEDCoupling
         DataArrayDouble *ret0=self->computeInverseMatrix(mesh,ret1,ret2);
         PyObject *ret=PyTuple_New(3);
         PyTuple_SetItem(ret,0,SWIG_NewPointerObj(SWIG_as_voidptr(ret0),SWIGTYPE_p_MEDCoupling__DataArrayDouble, SWIG_POINTER_OWN | 0 ));
-        PyTuple_SetItem(ret,1,PyInt_FromLong(ret1));
-        PyTuple_SetItem(ret,2,PyInt_FromLong(ret2));
+        PyTuple_SetItem(ret,1,PyLong_FromLong(ret1));
+        PyTuple_SetItem(ret,2,PyLong_FromLong(ret2));
         return ret;
       }
 
@@ -405,8 +405,8 @@ namespace MEDCoupling
         DataArrayDouble *ret0=self->computeMatrix(mesh,ret1,ret2);
         PyObject *ret=PyTuple_New(3);
         PyTuple_SetItem(ret,0,SWIG_NewPointerObj(SWIG_as_voidptr(ret0),SWIGTYPE_p_MEDCoupling__DataArrayDouble, SWIG_POINTER_OWN | 0 ));
-        PyTuple_SetItem(ret,1,PyInt_FromLong(ret1));
-        PyTuple_SetItem(ret,2,PyInt_FromLong(ret2));
+        PyTuple_SetItem(ret,1,PyLong_FromLong(ret1));
+        PyTuple_SetItem(ret,2,PyLong_FromLong(ret2));
         return ret;
       }
 
@@ -423,7 +423,7 @@ namespace MEDCoupling
         DataArrayDouble *ret0=self->computeEvaluationMatrixOnGivenPts(mesh,inp,nbPts,ret1);
         PyObject *ret=PyTuple_New(2);
         PyTuple_SetItem(ret,0,SWIG_NewPointerObj(SWIG_as_voidptr(ret0),SWIGTYPE_p_MEDCoupling__DataArrayDouble, SWIG_POINTER_OWN | 0 ));
-        PyTuple_SetItem(ret,1,PyInt_FromLong(ret1));
+        PyTuple_SetItem(ret,1,PyLong_FromLong(ret1));
         return ret;
       }
 
@@ -440,7 +440,7 @@ namespace MEDCoupling
         DataArrayDouble *ret0(self->performDrift(matr,arr,ret1));
         PyObject *res(PyTuple_New(2));
         PyTuple_SetItem(res,0,SWIG_NewPointerObj((void*)ret0,SWIGTYPE_p_MEDCoupling__DataArrayDouble,SWIG_POINTER_OWN | 0));
-        PyTuple_SetItem(res,1,PyInt_FromLong(ret1));
+        PyTuple_SetItem(res,1,PyLong_FromLong(ret1));
         return res;
       }
 
@@ -450,7 +450,7 @@ namespace MEDCoupling
         DataArrayDouble *ret0(MEDCouplingFieldDiscretizationKriging::PerformDriftRect(matr,arr,ret1));
         PyObject *res(PyTuple_New(2));
         PyTuple_SetItem(res,0,SWIG_NewPointerObj((void*)ret0,SWIGTYPE_p_MEDCoupling__DataArrayDouble,SWIG_POINTER_OWN | 0));
-        PyTuple_SetItem(res,1,PyInt_FromLong(ret1));
+        PyTuple_SetItem(res,1,PyLong_FromLong(ret1));
         return res;
       }
 

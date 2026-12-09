@@ -79,7 +79,7 @@ namespace MEDCoupling
                  PyObject *ret0=PyDict_New();
                  for(std::map<mcIdType,double>::const_iterator it=row.begin();it!=row.end();it++)
                    {
-                     std::unique_ptr<PyObject,std::function<void(PyObject*)>> k(PyInt_FromLong((*it).first),[](PyObject *obj) { Py_XDECREF(obj); } ),v(PyFloat_FromDouble((*it).second),[](PyObject *obj) { Py_XDECREF(obj); } );
+                     std::unique_ptr<PyObject,std::function<void(PyObject*)>> k(PyLong_FromLong((*it).first),[](PyObject *obj) { Py_XDECREF(obj); } ),v(PyFloat_FromDouble((*it).second),[](PyObject *obj) { Py_XDECREF(obj); } );
                      PyDict_SetItem(ret0,k.get(),v.get());
                    }
                  PyList_SetItem(ret,i,ret0);

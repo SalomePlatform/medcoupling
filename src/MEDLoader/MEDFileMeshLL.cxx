@@ -957,9 +957,16 @@ MEDFileUMeshL2::loadPartOfConnectivityFromUserDistrib(
 {
     _per_type_mesh.resize(1);
     _per_type_mesh[0].clear();
-    std::map<INTERP_KERNEL::NormalizedCellType, std::vector<mcIdType>>::const_iterator iter;
-    for (iter = distrib.begin(); iter != distrib.end(); iter++)
+    // Read types by MEDFile order (typmai2), not by enum order (NORM_HEXA27 < NORM_HEXA20).
+    std::size_t nbOfTypesFound(0);
+    for (int j = 0; j < MED_N_CELL_FIXED_GEO; j++)
     {
+        std::map<INTERP_KERNEL::NormalizedCellType, std::vector<mcIdType>>::const_iterator iter(
+            distrib.find(typmai2[j])
+        );
+        if (iter == distrib.end())
+            continue;
+        nbOfTypesFound++;
         INTERP_KERNEL::NormalizedCellType MCGeoType = iter->first;
         med_geometry_type geoElt;
         med_entity_type whichEntity;
@@ -983,6 +990,11 @@ MEDFileUMeshL2::loadPartOfConnectivityFromUserDistrib(
             _per_type_mesh[0].push_back(tmp);
         }
     }
+    if (nbOfTypesFound != distrib.size())
+        throw INTERP_KERNEL::Exception(
+            "MEDFileUMeshL2::loadPartOfConnectivityFromUserDistrib : some geometric types "
+            "in distrib are not supported by MED file !"
+        );
     sortTypes();
 }
 

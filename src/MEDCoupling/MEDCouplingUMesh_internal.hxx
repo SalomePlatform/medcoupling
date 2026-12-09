@@ -241,10 +241,37 @@ MEDCouplingUMesh::buildDescendingConnectivityNoFuseGen(
     name += getName();
     MCAuto<MEDCouplingUMesh> ret = MEDCouplingUMesh::New(name, getMeshDimension() - SonsGenerator::DELTA);
     ret->setCoords(getCoords());
-    ret->allocateCells(2 * nbOfCells);
     descIndx->alloc(nbOfCells + 1, 1);
+    // connectivity of the sons written directly in arrays of the exact size (no insertNextCell
+    // per son, no reallocation) : a first pass counts the sons and their nodes, the types are
+    // computed once by setConnectivity
+    std::vector<mcIdType> tmp;
+    mcIdType nbOfSonsTot(0), connSizeTot(0);
+    for (mcIdType eltId = 0; eltId < nbOfCells; eltId++)
+    {
+        mcIdType pos = connIndex[eltId];
+        mcIdType posP1 = connIndex[eltId + 1];
+        const INTERP_KERNEL::CellModel &cm =
+            INTERP_KERNEL::CellModel::GetCellModel((INTERP_KERNEL::NormalizedCellType)conn[pos]);
+        SonsGenerator sg(cm);
+        if (ToIdType(tmp.size()) < posP1 - pos)
+            tmp.resize(posP1 - pos);
+        unsigned nbOfSons = sg.getNumberOfSons2(conn + pos + 1, posP1 - pos - 1);
+        for (unsigned i = 0; i < nbOfSons; i++)
+        {
+            INTERP_KERNEL::NormalizedCellType cmsId;
+            connSizeTot += 1 + sg.fillSonCellNodalConnectivity2(i, conn + pos + 1, posP1 - pos - 1, tmp.data(), cmsId);
+        }
+        nbOfSonsTot += nbOfSons;
+    }
+    MCAuto<DataArrayIdType> sonsConn(DataArrayIdType::New()), sonsConnI(DataArrayIdType::New());
+    sonsConn->alloc(connSizeTot, 1);
+    sonsConnI->alloc(nbOfSonsTot + 1, 1);
     revDesc2 = DataArrayIdType::New();
-    revDesc2->reserve(2 * nbOfCells);
+    revDesc2->alloc(nbOfSonsTot, 1);
+    mcIdType *sonsConnPtr(sonsConn->getPointer()), *sonsConnIPtr(sonsConnI->getPointer());
+    mcIdType *revDesc2Ptr(revDesc2->getPointer());
+    *sonsConnIPtr++ = 0;
     mcIdType *descIndxPtr = descIndx->getPointer();
     *descIndxPtr++ = 0;
     for (mcIdType eltId = 0; eltId < nbOfCells; eltId++, descIndxPtr++)
@@ -254,22 +281,27 @@ MEDCouplingUMesh::buildDescendingConnectivityNoFuseGen(
         const INTERP_KERNEL::CellModel &cm =
             INTERP_KERNEL::CellModel::GetCellModel((INTERP_KERNEL::NormalizedCellType)conn[pos]);
         SonsGenerator sg(cm);
-        INTERP_KERNEL::AutoPtr<mcIdType> tmp = new mcIdType[posP1 - pos];
         //
         unsigned nbOfSons = sg.getNumberOfSons2(conn + pos + 1, posP1 - pos - 1);
         for (unsigned i = 0; i < nbOfSons; i++)
         {
             INTERP_KERNEL::NormalizedCellType cmsId;
-            unsigned nbOfNodesSon = sg.fillSonCellNodalConnectivity2(i, conn + pos + 1, posP1 - pos - 1, tmp, cmsId);
+            mcIdType *sonNodes(sonsConnPtr + 1);
+            unsigned nbOfNodesSon =
+                sg.fillSonCellNodalConnectivity2(i, conn + pos + 1, posP1 - pos - 1, sonNodes, cmsId);
             for (unsigned k = 0; k < nbOfNodesSon; k++)
-                if (tmp[k] >= 0)
-                    revNodalIndxPtr[tmp[k] + 1]++;
-            ret->insertNextCell(cmsId, nbOfNodesSon, tmp);
-            revDesc2->pushBackSilent(eltId);
+                if (sonNodes[k] >= 0)
+                    revNodalIndxPtr[sonNodes[k] + 1]++;
+            *sonsConnPtr = ToIdType(cmsId);
+            sonsConnPtr += 1 + nbOfNodesSon;
+            sonsConnIPtr[0] = sonsConnIPtr[-1] + 1 + nbOfNodesSon;
+            sonsConnIPtr++;
+            *revDesc2Ptr++ = eltId;
         }
         //
         descIndxPtr[0] = descIndxPtr[-1] + ToIdType(nbOfSons);
     }
+    ret->setConnectivity(sonsConn, sonsConnI, true);
     std::transform(
         revNodalIndxPtr + 1,
         revNodalIndxPtr + nbOfNodes + 1,
@@ -362,17 +394,15 @@ MEDCouplingUMesh::buildDescendingConnectivityGen(
     mcIdType *revNodalPtr = revNodal->getPointer();
     const mcIdType *connM1 = ret->getNodalConnectivity()->getConstPointer();
     const mcIdType *connIndexM1 = ret->getNodalConnectivityIndex()->getConstPointer();
+    // next free position of each node in revNodal (same filling order as searching the first -1)
+    std::vector<mcIdType> revNodalNext(revNodalIndxPtr, revNodalIndxPtr + revNodalIndx->getNumberOfTuples() - 1);
     for (mcIdType eltId = 0; eltId < nbOfCellsM1; eltId++)
     {
         const mcIdType *strtNdlConnOfCurCell = connM1 + connIndexM1[eltId] + 1;
         const mcIdType *endNdlConnOfCurCell = connM1 + connIndexM1[eltId + 1];
         for (const mcIdType *iter = strtNdlConnOfCurCell; iter != endNdlConnOfCurCell; iter++)
             if (*iter >= 0)  // for polyhedrons
-                *std::find_if(
-                    revNodalPtr + revNodalIndxPtr[*iter],
-                    revNodalPtr + revNodalIndxPtr[*iter + 1],
-                    std::bind(std::equal_to<mcIdType>(), std::placeholders::_1, -1)
-                ) = eltId;
+                revNodalPtr[revNodalNext[*iter]++] = eltId;
     }
     FindCommonCellsAlg(
         3,

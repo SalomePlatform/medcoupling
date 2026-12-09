@@ -470,7 +470,7 @@ namespace MEDCoupling
     mcIdType size=self->getCellMesh()->getNumberOfCells();
     PyObject *ret=PyList_New(size);
     for(mcIdType i=0;i<size;i++)
-      PyList_SetItem(ret,i,PyInt_FromLong(tmp[i]));
+      PyList_SetItem(ret,i,PyLong_FromLong(tmp[i]));
     return ret;
   }
 
@@ -480,7 +480,7 @@ namespace MEDCoupling
     mcIdType size=self->getFaceMesh()->getNumberOfCells();
     PyObject *ret=PyList_New(size);
     for(mcIdType i=0;i<size;i++)
-      PyList_SetItem(ret,i,PyInt_FromLong(tmp[i]));
+      PyList_SetItem(ret,i,PyLong_FromLong(tmp[i]));
     return ret;
   }
 
@@ -490,7 +490,7 @@ namespace MEDCoupling
     mcIdType size=self->getCellMesh()->getNumberOfNodes();
     PyObject *ret=PyList_New(size);
     for(mcIdType i=0;i<size;i++)
-      PyList_SetItem(ret,i,PyInt_FromLong(tmp[i]));
+      PyList_SetItem(ret,i,PyLong_FromLong(tmp[i]));
     return ret;
   }
 }

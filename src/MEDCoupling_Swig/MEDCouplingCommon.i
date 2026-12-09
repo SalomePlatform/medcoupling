@@ -597,7 +597,7 @@ typedef long mcPyPtrType;
     for(Py_ssize_t i=0;i<sz;i++)
       {
         mcIdType elt = MEDCOUPLING2VTKTYPETRADUCER[i]!=MEDCOUPLING2VTKTYPETRADUCER_NONE ? MEDCOUPLING2VTKTYPETRADUCER[i] : -1;
-        PyList_SetItem(ret,i,PyInt_FromLong(elt));
+        PyList_SetItem(ret,i,PyLong_FromLong(elt));
       }
     return ret;
   }
@@ -618,7 +618,7 @@ typedef long mcPyPtrType;
     PyObject *ret(PyList_New(szOut));
     id = 0;
     for(auto it=retCpp.begin();it!=retCpp.end();it++,id++)
-      PyList_SetItem(ret,id,PyInt_FromLong(*it));
+      PyList_SetItem(ret,id,PyLong_FromLong(*it));
     return ret;
   }
 
@@ -627,7 +627,7 @@ typedef long mcPyPtrType;
     Py_ssize_t sz(MEDCouplingUMesh::N_MEDMEM_ORDER);
     PyObject *ret(PyList_New(sz));
     for(Py_ssize_t i=0;i<sz;i++)
-      PyList_SetItem(ret,i,PyInt_FromLong(MEDCouplingUMesh::MEDMEM_ORDER[i]));
+      PyList_SetItem(ret,i,PyLong_FromLong(MEDCouplingUMesh::MEDMEM_ORDER[i]));
     return ret;
   }
 }
@@ -1024,7 +1024,7 @@ namespace MEDCoupling
            PyObject *ret0Py=ret0?Py_True:Py_False;
            Py_XINCREF(ret0Py);
            PyTuple_SetItem(ret,0,ret0Py);
-           PyTuple_SetItem(ret,1,PyString_FromString(ret1.c_str()));
+           PyTuple_SetItem(ret,1,PyUnicode_FromString(ret1.c_str()));
            return ret;
          }
 
@@ -1080,7 +1080,7 @@ namespace MEDCoupling
            if(arr)
              obj1=SWIG_NewPointerObj(SWIG_as_voidptr(arr),SWIGTITraits<mcIdType>::TI, SWIG_POINTER_OWN | 0 );
            else
-             obj1=PySlice_New(PyInt_FromLong(a),PyInt_FromLong(b),PyInt_FromLong(b));
+             obj1=PySlice_New(PyLong_FromLong(a),PyLong_FromLong(b),PyLong_FromLong(b));
            PyTuple_SetItem(res,0,obj0);
            PyTuple_SetItem(res,1,obj1);
            return res;
@@ -1095,9 +1095,9 @@ namespace MEDCoupling
           for(std::size_t j=0;j<vals.size()/3;j++)
              {
                PyObject *ret1=PyList_New(3);
-               PyList_SetItem(ret1,0,PyInt_FromLong(vals[3*j]));
-               PyList_SetItem(ret1,1,PyInt_FromLong(vals[3*j+1]));
-               PyList_SetItem(ret1,2,PyInt_FromLong(vals[3*j+2]));
+               PyList_SetItem(ret1,0,PyLong_FromLong(vals[3*j]));
+               PyList_SetItem(ret1,1,PyLong_FromLong(vals[3*j+1]));
+               PyList_SetItem(ret1,2,PyLong_FromLong(vals[3*j+2]));
                PyList_SetItem(ret,j,ret1);
              }
           return ret;
@@ -1126,9 +1126,9 @@ namespace MEDCoupling
           for(std::size_t j=0;j<code.size()/3;j++)
              {
                PyObject *ret00=PyList_New(3);
-               PyList_SetItem(ret00,0,PyInt_FromLong(code[3*j]));
-               PyList_SetItem(ret00,1,PyInt_FromLong(code[3*j+1]));
-               PyList_SetItem(ret00,2,PyInt_FromLong(code[3*j+2]));
+               PyList_SetItem(ret00,0,PyLong_FromLong(code[3*j]));
+               PyList_SetItem(ret00,1,PyLong_FromLong(code[3*j+1]));
+               PyList_SetItem(ret00,2,PyLong_FromLong(code[3*j+2]));
                PyList_SetItem(ret0,j,ret00);
              }
           PyTuple_SetItem(ret,0,ret0);
@@ -1191,7 +1191,7 @@ namespace MEDCoupling
            std::set<INTERP_KERNEL::NormalizedCellType>::const_iterator iL=result.begin();
            PyObject *res=PyList_New(result.size());
            for(int i=0;iL!=result.end(); i++, iL++)
-             PyList_SetItem(res,i,PyInt_FromLong(*iL));
+             PyList_SetItem(res,i,PyLong_FromLong(*iL));
            return res;
          }
 
@@ -1208,7 +1208,7 @@ namespace MEDCoupling
            PyObject *ret2(PyList_New(sz));
            {
              for(std::size_t i=0;i<sz;i++)
-               PyList_SetItem(ret2,i,PyString_FromString(a2[i].c_str()));
+               PyList_SetItem(ret2,i,PyUnicode_FromString(a2[i].c_str()));
            }
            PyTuple_SetItem(ret,2,ret2);
            return ret;
@@ -1620,7 +1620,7 @@ namespace MEDCoupling
              DataArrayIdType *ret0=self->buildNewNumberingFromCommonNodesFormat(comm,commIndex,newNbOfNodes);
              PyObject *res = PyList_New(2);
              PyList_SetItem(res,0,SWIG_NewPointerObj(SWIG_as_voidptr(ret0),SWIGTITraits<mcIdType>::TI, SWIG_POINTER_OWN | 0 ));
-             PyList_SetItem(res,1,PyInt_FromLong(newNbOfNodes));
+             PyList_SetItem(res,1,PyLong_FromLong(newNbOfNodes));
              return res;
            }
 
@@ -1905,7 +1905,7 @@ namespace MEDCoupling
              DataArrayIdType *ret0=self->getNodeIdsInUse(ret1);
              PyObject *ret=PyTuple_New(2);
              PyTuple_SetItem(ret,0,SWIG_NewPointerObj(SWIG_as_voidptr(ret0),SWIGTITraits<mcIdType>::TI, SWIG_POINTER_OWN | 0 ));
-             PyTuple_SetItem(ret,1,PyInt_FromLong(ret1));
+             PyTuple_SetItem(ret,1,PyLong_FromLong(ret1));
              return ret;
            }
 
@@ -1928,7 +1928,7 @@ namespace MEDCoupling
              PyObject *res = PyList_New(3);
              PyList_SetItem(res,0,SWIG_NewPointerObj(SWIG_as_voidptr(ret0),SWIGTITraits<mcIdType>::TI, SWIG_POINTER_OWN | 0 ));
              PyList_SetItem(res,1,SWIG_From_bool(ret1));
-             PyList_SetItem(res,2,PyInt_FromLong(ret2));
+             PyList_SetItem(res,2,PyLong_FromLong(ret2));
              return res;
            }
 
@@ -1940,7 +1940,7 @@ namespace MEDCoupling
              PyObject *res = PyList_New(3);
              PyList_SetItem(res,0,SWIG_NewPointerObj(SWIG_as_voidptr(ret0),SWIGTITraits<mcIdType>::TI, SWIG_POINTER_OWN | 0 ));
              PyList_SetItem(res,1,SWIG_From_bool(ret1));
-             PyList_SetItem(res,2,PyInt_FromLong(ret2));
+             PyList_SetItem(res,2,PyLong_FromLong(ret2));
              return res;
            }
 
@@ -2091,7 +2091,7 @@ namespace MEDCoupling
           const mcIdType *r=self->getAllConn(ret2);
           PyObject *ret=PyTuple_New(ret2);
           for(mcIdType i=0;i<ret2;i++)
-            PyTuple_SetItem(ret,i,PyInt_FromLong(r[i]));
+            PyTuple_SetItem(ret,i,PyLong_FromLong(r[i]));
           return ret;
         }
       }
@@ -2304,7 +2304,7 @@ namespace MEDCoupling
         std::vector<INTERP_KERNEL::NormalizedCellType>::const_iterator iL=result.begin();
         PyObject *res=PyList_New(result.size());
         for(int i=0;iL!=result.end(); i++, iL++)
-          PyList_SetItem(res,i,PyInt_FromLong(*iL));
+          PyList_SetItem(res,i,PyLong_FromLong(*iL));
         return res;
       }
 
@@ -2474,7 +2474,7 @@ namespace MEDCoupling
         DataArrayIdType *ret0=MEDCouplingUMesh::ComputeSpreadZoneGraduallyFromSeed(seedPtr,seedPtr+szArr,arrIn,arrIndxIn,nbOfDepthPeeling,nbOfDepthPeelingPerformed);
         PyObject *res=PyTuple_New(2);
         PyTuple_SetItem(res,0,SWIG_NewPointerObj(SWIG_as_voidptr(ret0),SWIGTITraits<mcIdType>::TI, SWIG_POINTER_OWN | 0 ));
-        PyTuple_SetItem(res,1,PyInt_FromLong(nbOfDepthPeelingPerformed));
+        PyTuple_SetItem(res,1,PyLong_FromLong(nbOfDepthPeelingPerformed));
         return res;
       }
 
@@ -2502,7 +2502,7 @@ namespace MEDCoupling
         double ret0=self->distanceToPoint(pt,pt+nbOfCompo,cellId);
         PyObject *ret=PyTuple_New(2);
         PyTuple_SetItem(ret,0,PyFloat_FromDouble(ret0));
-        PyTuple_SetItem(ret,1,PyInt_FromLong(cellId));
+        PyTuple_SetItem(ret,1,PyLong_FromLong(cellId));
         return ret;
       }
 
@@ -2524,7 +2524,7 @@ namespace MEDCoupling
         PyObject *ret=PyTuple_New(3);
         PyTuple_SetItem(ret,0,SWIG_NewPointerObj(SWIG_as_voidptr(ret0),SWIGTYPE_p_MEDCoupling__MEDCoupling1SGTUMesh, SWIG_POINTER_OWN | 0 ));
         PyTuple_SetItem(ret,1,SWIG_NewPointerObj(SWIG_as_voidptr(ret1),SWIGTITraits<mcIdType>::TI, SWIG_POINTER_OWN | 0 ));
-        PyTuple_SetItem(ret,2,PyInt_FromLong(ret2));
+        PyTuple_SetItem(ret,2,PyLong_FromLong(ret2));
         return ret;
       }
 
@@ -3044,7 +3044,7 @@ namespace MEDCoupling
         std::set<INTERP_KERNEL::NormalizedCellType>::const_iterator iL=result.begin();
         PyObject *res = PyList_New(result.size());
         for (int i=0;iL!=result.end(); i++, iL++)
-          PyList_SetItem(res,i,PyInt_FromLong(*iL));
+          PyList_SetItem(res,i,PyLong_FromLong(*iL));
         return res;
       }
 
@@ -3614,8 +3614,8 @@ namespace MEDCoupling
         for(std::size_t i=0;i<ret.size();i++)
           {
             PyObject *tmp=PyTuple_New(2);
-            PyTuple_SetItem(tmp,0,PyInt_FromLong(ret[i].first));
-            PyTuple_SetItem(tmp,1,PyInt_FromLong(ret[i].second));
+            PyTuple_SetItem(tmp,0,PyLong_FromLong(ret[i].first));
+            PyTuple_SetItem(tmp,1,PyLong_FromLong(ret[i].second));
             PyList_SetItem(retPy,i,tmp);
           }
         return retPy;
@@ -3631,8 +3631,8 @@ namespace MEDCoupling
         for(std::size_t i=0;i<ret.size();i++)
           {
             PyObject *tmp=PyTuple_New(2);
-            PyTuple_SetItem(tmp,0,PyInt_FromLong(ret[i].first));
-            PyTuple_SetItem(tmp,1,PyInt_FromLong(ret[i].second));
+            PyTuple_SetItem(tmp,0,PyLong_FromLong(ret[i].first));
+            PyTuple_SetItem(tmp,1,PyLong_FromLong(ret[i].second));
             PyList_SetItem(retPy,i,tmp);
           }
         return retPy;
@@ -3664,8 +3664,8 @@ namespace MEDCoupling
         for(std::size_t i=0;i<partCompactFormat.size();i++)
           {
             PyObject *tmp4=PyTuple_New(2);
-            PyTuple_SetItem(tmp4,0,PyInt_FromLong(partCompactFormat[i].first));
-            PyTuple_SetItem(tmp4,1,PyInt_FromLong(partCompactFormat[i].second));
+            PyTuple_SetItem(tmp4,0,PyLong_FromLong(partCompactFormat[i].first));
+            PyTuple_SetItem(tmp4,1,PyLong_FromLong(partCompactFormat[i].second));
             PyList_SetItem(ret1Py,i,tmp4);
           }
         PyTuple_SetItem(ret,1,ret1Py);
@@ -3682,8 +3682,8 @@ namespace MEDCoupling
         for(std::size_t i=0;i<ret.size();i++)
           {
             PyObject *tmp(PyTuple_New(2));
-            PyTuple_SetItem(tmp,0,PyInt_FromLong(ret[i].first));
-            PyTuple_SetItem(tmp,1,PyInt_FromLong(ret[i].second));
+            PyTuple_SetItem(tmp,0,PyLong_FromLong(ret[i].first));
+            PyTuple_SetItem(tmp,1,PyLong_FromLong(ret[i].second));
             PyList_SetItem(retPy,i,tmp);
           }
         return retPy;
@@ -3698,8 +3698,8 @@ namespace MEDCoupling
         for(std::size_t i=0;i<ret.size();i++)
           {
             PyObject *tmp(PyTuple_New(2));
-            PyTuple_SetItem(tmp,0,PyInt_FromLong(ret[i].first));
-            PyTuple_SetItem(tmp,1,PyInt_FromLong(ret[i].second));
+            PyTuple_SetItem(tmp,0,PyLong_FromLong(ret[i].first));
+            PyTuple_SetItem(tmp,1,PyLong_FromLong(ret[i].second));
             PyList_SetItem(retPy,i,tmp);
           }
         return retPy;
@@ -3723,8 +3723,8 @@ namespace MEDCoupling
         for(std::size_t i=0;i<ret.size();i++)
           {
             PyObject *tmp(PyTuple_New(2));
-            PyTuple_SetItem(tmp,0,PyInt_FromLong(ret[i].first));
-            PyTuple_SetItem(tmp,1,PyInt_FromLong(ret[i].second));
+            PyTuple_SetItem(tmp,0,PyLong_FromLong(ret[i].first));
+            PyTuple_SetItem(tmp,1,PyLong_FromLong(ret[i].second));
             PyList_SetItem(retPy,i,tmp);
           }
         return retPy;
@@ -4141,7 +4141,7 @@ namespace MEDCoupling
           PyTuple_SetItem(res,1,SWIG_NewPointerObj((void*)ret1,SWIGTITraits<mcIdType>::TI,SWIG_POINTER_OWN | 0));
         else
           {
-            PyObject *res1=PySlice_New(PyInt_FromLong(bb),PyInt_FromLong(ee),PyInt_FromLong(ss));
+            PyObject *res1=PySlice_New(PyLong_FromLong(bb),PyLong_FromLong(ee),PyLong_FromLong(ss));
             PyTuple_SetItem(res,1,res1);
           }
         return res;
@@ -4262,7 +4262,7 @@ namespace MEDCoupling
            PyObject *ret0Py=ret0?Py_True:Py_False;
            Py_XINCREF(ret0Py);
            PyTuple_SetItem(ret,0,ret0Py);
-           PyTuple_SetItem(ret,1,PyString_FromString(ret1.c_str()));
+           PyTuple_SetItem(ret,1,PyUnicode_FromString(ret1.c_str()));
            return ret;
          }
        }
@@ -4433,7 +4433,7 @@ namespace MEDCoupling
         PyObject *ret0Py=ret0?Py_True:Py_False;
         Py_XINCREF(ret0Py);
         PyTuple_SetItem(ret,0,ret0Py);
-        PyTuple_SetItem(ret,1,PyString_FromString(ret1.c_str()));
+        PyTuple_SetItem(ret,1,PyUnicode_FromString(ret1.c_str()));
         return ret;
       }
 
@@ -5545,7 +5545,7 @@ namespace MEDCoupling
         PyObject *ret0Py=ret0?Py_True:Py_False;
         Py_XINCREF(ret0Py);
         PyTuple_SetItem(ret,0,ret0Py);
-        PyTuple_SetItem(ret,1,PyString_FromString(ret1.c_str()));
+        PyTuple_SetItem(ret,1,PyUnicode_FromString(ret1.c_str()));
         return ret;
       }
 
@@ -5647,7 +5647,7 @@ namespace MEDCoupling
         PyObject *ret0Py=ret0?Py_True:Py_False;
         Py_XINCREF(ret0Py);
         PyTuple_SetItem(ret,0,ret0Py);
-        PyTuple_SetItem(ret,1,PyString_FromString(ret1.c_str()));
+        PyTuple_SetItem(ret,1,PyUnicode_FromString(ret1.c_str()));
         return ret;
       }
 
@@ -5749,7 +5749,7 @@ namespace MEDCoupling
         PyObject *ret0Py=ret0?Py_True:Py_False;
         Py_XINCREF(ret0Py);
         PyTuple_SetItem(ret,0,ret0Py);
-        PyTuple_SetItem(ret,1,PyString_FromString(ret1.c_str()));
+        PyTuple_SetItem(ret,1,PyUnicode_FromString(ret1.c_str()));
         return ret;
       }
 
@@ -5838,10 +5838,10 @@ namespace MEDCoupling
           int meshId,arrId,arrIdInField,fieldId;
           self->getIdsOnTimeRight(tm,meshId,arrId,arrIdInField,fieldId);
           PyObject *res=PyList_New(4);
-          PyList_SetItem(res,0,PyInt_FromLong(meshId));
-          PyList_SetItem(res,1,PyInt_FromLong(arrId));
-          PyList_SetItem(res,2,PyInt_FromLong(arrIdInField));
-          PyList_SetItem(res,3,PyInt_FromLong(fieldId));
+          PyList_SetItem(res,0,PyLong_FromLong(meshId));
+          PyList_SetItem(res,1,PyLong_FromLong(arrId));
+          PyList_SetItem(res,2,PyLong_FromLong(arrIdInField));
+          PyList_SetItem(res,3,PyLong_FromLong(fieldId));
           return res;
         }
 
@@ -5850,10 +5850,10 @@ namespace MEDCoupling
           int meshId,arrId,arrIdInField,fieldId;
           self->getIdsOnTimeLeft(tm,meshId,arrId,arrIdInField,fieldId);
           PyObject *res=PyList_New(4);
-          PyList_SetItem(res,0,PyInt_FromLong(meshId));
-          PyList_SetItem(res,1,PyInt_FromLong(arrId));
-          PyList_SetItem(res,2,PyInt_FromLong(arrIdInField));
-          PyList_SetItem(res,3,PyInt_FromLong(fieldId));
+          PyList_SetItem(res,0,PyLong_FromLong(meshId));
+          PyList_SetItem(res,1,PyLong_FromLong(arrId));
+          PyList_SetItem(res,2,PyLong_FromLong(arrIdInField));
+          PyList_SetItem(res,3,PyLong_FromLong(fieldId));
           return res;
         }
       }
@@ -6356,7 +6356,7 @@ namespace MEDCoupling
         PyObject *ret0Py=ret0?Py_True:Py_False;
         Py_XINCREF(ret0Py);
         PyTuple_SetItem(ret,0,ret0Py);
-        PyTuple_SetItem(ret,1,PyString_FromString(ret1.c_str()));
+        PyTuple_SetItem(ret,1,PyUnicode_FromString(ret1.c_str()));
         return ret;
       }
 
